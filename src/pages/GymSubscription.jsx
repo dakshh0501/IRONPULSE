@@ -49,7 +49,7 @@ export default function GymSubscription() {
   const {
     currentSubscription: sub, subscriptionHistory,
     renewSubscription, upgradeSubscription,
-    activateSubscription, extendSubscription, reactivateSubscription, gymSettings, gymId,
+    extendSubscription, reactivateSubscription, gymSettings, gymId,
   } = useApp()
   const { currentUser } = useAuth()
   const navigate = useNavigate()
@@ -154,14 +154,6 @@ export default function GymSubscription() {
       setShowExtend(false)
     } catch (err) {
       setActionError('Extension failed. Please try again.')
-    } finally { setSaving('') }
-  }
-  const handleActivate = async () => {
-    setActionError(''); setSaving('activate')
-    try {
-      await activateSubscription(sub?.planName || 'Standard', sub?.planType || 'monthly', getAmount(sub?.planName || 'Standard'))
-    } catch (err) {
-      setActionError('Activation failed. Please try again.')
     } finally { setSaving('') }
   }
   const handleReactivate = async () => {

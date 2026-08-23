@@ -154,6 +154,15 @@ const handler = async (req: Request): Promise<Response> => {
   // amount paise → rupees for Cashfree
   const orderAmount = Number((Number(finalAmount) / 100).toFixed(2))
   const customerId = (authUid || caller.firebaseUid || gymId || 'guest').substring(0, 50)
+
+  // Server-side fulfillment depends on Cashfree POSTing signed payment events
+  // to our deployed cashfree-webhook Edge Function (--no-verify-jwt). The URL
+  // is derived from the platform-injected SUPABASE_URL via the canonical
+  // /functions/v1/<slug> path of this same project — never client-supplied.
+  // Without notify_url, Cashfree stores null and fulfill_payment never runs.
+  const supabaseOrigin = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '')
+  const notifyUrl = supabaseOrigin ? `${supabaseOrigin}/functions/v1/cashfree-webhook` : ''
+
   const payload: JsonRecord = {
     order_id: orderId,
     order_amount: orderAmount,
@@ -166,6 +175,7 @@ const handler = async (req: Request): Promise<Response> => {
     },
     order_meta: {
       return_url: `${redirectUrl}?attemptId={__ATTEMPT__}&order_id={order_id}`,
+      ...(notifyUrl ? { notify_url: notifyUrl } : {}),
     },
   }
 

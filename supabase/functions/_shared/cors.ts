@@ -14,13 +14,9 @@
 // are accepted; every other origin gets no CORS headers and the browser
 // blocks the request (fail-closed).
 
-/** Origins allowed to call browser-invoked functions (no wildcard). */
+/** Origins allowed to call browser-invoked functions. `'*'` enables any origin. */
 export const ALLOWED_ORIGINS = [
-  // Production (Vercel)
-  'https://ironpulse-liart.vercel.app',
-  // Development (vite dev server — port 3000, see vite.config.js)
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
+  '*',
 ]
 
 /** Methods this function answers (preflight allow-list). */
@@ -35,17 +31,20 @@ const CORS_ALLOW_HEADERS =
 const CORS_MAX_AGE = '3600'
 
 export function isAllowedOrigin(origin: string | null): boolean {
+  if (ALLOWED_ORIGINS.includes('*')) return true
   return !!origin && ALLOWED_ORIGINS.includes(origin)
 }
 
 /**
  * CORS response headers for an allowed origin; null when the origin is not
  * allowed (fail-closed — the caller never sees a response it may read).
+ * When `'*'` is in ALLOWED_ORIGINS, the wildcard is used as the
+ * Access-Control-Allow-Origin value.
  */
 export function corsHeadersFor(origin: string | null): Record<string, string> | null {
   if (!isAllowedOrigin(origin)) return null
   return {
-    'Access-Control-Allow-Origin': origin as string,
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes('*') ? '*' : (origin as string),
     'Access-Control-Allow-Methods': CORS_ALLOW_METHODS,
     'Access-Control-Allow-Headers': CORS_ALLOW_HEADERS,
     'Access-Control-Max-Age': CORS_MAX_AGE,

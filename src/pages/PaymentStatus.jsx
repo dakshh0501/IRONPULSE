@@ -12,7 +12,6 @@ import { useApp } from '../context/AppContext'
 import { getPaymentAttempt } from '../services/paymentService'
 import { verifyCashfreePayment } from '../services/cashfreeService'
 import LoadingScreen from '../components/LoadingScreen'
-import { updateSubscription } from '../services/firestoreService'
 
 const POLL_INTERVAL = 10000
 
@@ -129,20 +128,13 @@ function PhonePePaymentStatus() {
           setStatus(result.status || 'pending')
           const updated = await getPaymentAttempt(attemptId)
           if (updated) setAttempt(updated)
-
-          if (result.status === 'success' && updated?.subscriptionId) {
-            const now = new Date()
-            await updateSubscription(updated.subscriptionId, {
-              paymentStatus: 'paid',
-              paymentMethod: updated.paymentMethod || 'PhonePe',
-              transactionId: updated.phonePeTransactionId || null,
-              paidAt: now.toISOString(),
-              status: 'active',
-            }).catch(err => {
-              console.error('PaymentStatus: failed to fulfill subscription (client fallback)', err)
-              setError('Payment was processed but we had trouble updating your subscription. Please contact support if your plan does not reflect the change.')
-            })
-          }
+          // NO client-side subscription write here. Fulfillment is owned
+          // exclusively by the server-side fulfill_payment RPC, which both
+          // the gateway webhook and the verify Edge Function invoke (atomic
+          // pending→success claim). By the time verify reports 'success',
+          // fulfillment has ALREADY been applied server-side — a client
+          // write would be a redundant second writer of paid state and
+          // could act on a stale attempt's subscription reference.
         }
       } else {
         setStatus(data.status)
