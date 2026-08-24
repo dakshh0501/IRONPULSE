@@ -40,10 +40,12 @@ function formatAmount(plan) { return `₹${(getAmount(plan) / 100).toFixed(2)}` 
 // client-written rows stored paise — convert only implausible magnitudes.
 // Zero/null falls back to the plan price (paise → rupees).
 function historyAmount(h, fallbackPlan) {
-  const raw = Number(h?.amount ?? 0)
+  const c = h?.changes || {}
+  const raw = Number(h?.amount ?? c.amount ?? c.amount_paid ?? c.price ?? 0)
   const rupees = raw >= 10000 ? raw / 100 : raw
   if (rupees > 0) return rupees
-  return (PLAN_AMOUNTS[fallbackPlan] || 0) / 100
+  const plan = h?.planName || fallbackPlan
+  return (PLAN_AMOUNTS[plan] || 0) / 100
 }
 
 const HISTORY_STATUS_ACTIVE = { background: 'rgba(16,185,129,0.1)', color: '#10b981' }
@@ -345,7 +347,7 @@ export default function GymSubscription() {
                       {subscriptionHistory.map(h => (
                         <tr key={h.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                           <td style={{ padding: '10px 16px', fontWeight: 600, color: 'var(--text-muted)' }}>{h.action || '—'}</td>
-                          <td style={{ padding: '10px 16px', color: 'var(--text-muted)' }}>{h.planName || h.changes?.planName || sub?.planName || '—'}</td>
+                          <td style={{ padding: '10px 16px', color: 'var(--text-muted)' }}>{h.planName || sub?.planName || '—'}</td>
                           <td style={{ padding: '10px 16px', color: 'var(--text-muted)' }}>{`₹${historyAmount(h, sub?.planName).toFixed(2)}`}</td>
                           <td style={{ padding: '10px 16px', fontSize: 12, color: 'var(--text-dim)' }}>
                             {h.createdAt?.seconds ? new Date(h.createdAt.seconds * 1000).toLocaleDateString() : h.createdAt || h.startDate || '—'}

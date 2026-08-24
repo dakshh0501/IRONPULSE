@@ -14,28 +14,38 @@ function getDeviceLimit(planType) {
 }
 
 // Supabase subscription_history row → Firestore-shaped record.
-// plan/amount/status live inside the `changes` jsonb (no flat columns) —
-// flatten the well-known keys written by fulfill_payment + client writers
-// so pages can bind row.planName / row.amount / row.status directly.
+// Legacy rows packed varied key names into `changes` (or left it `{}`) —
+// normalize every known variant so pages render real values instead of '-'.
 function mapHistoryRow(r) {
   const c = (r && r.changes) || {}
+  console.log('Raw history row:', r) // TEMP DEBUG — remove once legacy keys verified
+  const num = (v) => {
+    if (v === '' || v == null) return null
+    const n = Number(v)
+    return Number.isFinite(n) ? n : null
+  }
+  const planName = r.plan || c.planName || c.plan || c.plan_id || ''
+  const action = r.action || c.action || ''
+  // Missing status: upgraded/extended are successful lifecycle events →
+  // 'completed'; every other action renders as an active state (green badge).
+  const status =
+    c.status ||
+    (action === 'upgraded' || action === 'extended' ? 'completed' : 'active')
   return {
     id: r.id,
     gymId: r.gym_id || '',
     subscriptionId: r.subscription_id || '',
-    action: r.action || c.action || '',
+    action,
     actorUid: r.actor_uid || '',
     changes: c,
     createdAt: r.created_at || null,
-    // flattened conveniences (amount is RUPEES for fulfill_payment rows;
-    // legacy client-written rows may carry paise — display layer guards)
-    planId: c.planId || '',
-    planName: c.planName || '',
-    amount: c.amount != null ? Number(c.amount) : null,
+    planId: c.planId || c.plan_id || '',
+    planName,
+    amount: num(c.amount ?? c.amount_paid ?? c.price),
     currency: c.currency || 'INR',
-    status: c.status || '',
-    startDate: c.startDate || null,
-    expiryDate: c.expiryDate || null,
+    status,
+    startDate: c.startDate || c.start_date || null,
+    expiryDate: c.expiryDate || c.expiry_date || null,
     paymentId: c.paymentId || '',
     transactionId: c.transactionId || '',
   }
