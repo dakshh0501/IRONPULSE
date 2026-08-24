@@ -1,5 +1,5 @@
 import { generateLicenseKey } from '../utils/license'
-import { PLAN_AMOUNTS } from '../constants/plans'
+import { PLAN_AMOUNTS, PLAN_AMOUNTS_ORIGINAL } from '../constants/plans'
 import { subscribeRealtime } from './realtimeService'
 
 function getDeviceLimit(planType) {
@@ -13,17 +13,53 @@ function getDeviceLimit(planType) {
   }
 }
 
+// ── History amount unit resolution ──────────────────────────────────────────
+// `changes.amount` is written by two authors with different units:
+//   • fulfill_payment RPC (payment rows) → RUPEES (documented 0006 convention)
+//   • client lifecycle writers           → PAISE  (PLAN_AMOUNTS passthrough)
+// Normalize every row to RUPEES using the same rule the server applies to
+// lifecycle amounts (update_gym_subscription, migration 0016): a value equal
+// to the plan's paise price IS paise; a value whose ×100 equals the paise
+// price IS rupees; anything else follows the column convention (rupees).
+// Both the active (test) and original price tables are checked so rows from
+// before the ₹1 test pricing period still resolve correctly.
+const PLAN_PRICE_KEYS = {}
+for (const k of Object.keys(PLAN_AMOUNTS)) PLAN_PRICE_KEYS[k.toLowerCase()] = k
+const PLAN_KEY_ALIASES = {
+  monthly: 'standard', standard: 'standard',
+  pro: 'premium', premium: 'premium',
+  quarterly: 'quarterly',
+  yearly: 'annual', annual: 'annual',
+  enterprise: 'lifetime', lifetime: 'lifetime',
+  trial: 'trial',
+  daypass: 'day pass', day: 'day pass', 'day pass': 'day pass',
+}
+
+function toHistoryRupees(raw, ...planRefs) {
+  if (raw === '' || raw == null) return null
+  const n = Number(raw)
+  if (!Number.isFinite(n)) return null
+  if (n === 0) return 0
+  for (const ref of planRefs) {
+    const norm = String(ref || '').trim().toLowerCase()
+    if (!norm) continue
+    const key = PLAN_PRICE_KEYS[PLAN_KEY_ALIASES[norm] || norm]
+    if (!key) continue
+    for (const paise of [PLAN_AMOUNTS[key], PLAN_AMOUNTS_ORIGINAL[key]]) {
+      if (!paise || paise <= 0) continue
+      if (n === paise) return n / 100
+      if (n * 100 === paise) return n
+    }
+    break // first resolvable plan reference decides
+  }
+  return n
+}
+
 // Supabase subscription_history row → Firestore-shaped record.
 // Legacy rows packed varied key names into `changes` (or left it `{}`) —
 // normalize every known variant so pages render real values instead of '-'.
 function mapHistoryRow(r) {
   const c = (r && r.changes) || {}
-  console.log('Raw history row:', r) // TEMP DEBUG — remove once legacy keys verified
-  const num = (v) => {
-    if (v === '' || v == null) return null
-    const n = Number(v)
-    return Number.isFinite(n) ? n : null
-  }
   const planName = r.plan || c.planName || c.plan || c.plan_id || ''
   const action = r.action || c.action || ''
   // Missing status: upgraded/extended are successful lifecycle events →
@@ -41,7 +77,7 @@ function mapHistoryRow(r) {
     createdAt: r.created_at || null,
     planId: c.planId || c.plan_id || '',
     planName,
-    amount: num(c.amount ?? c.amount_paid ?? c.price),
+    amount: toHistoryRupees(c.amount ?? c.amount_paid ?? c.price, c.planId || c.plan_id, planName),
     currency: c.currency || 'INR',
     status,
     startDate: c.startDate || c.start_date || null,

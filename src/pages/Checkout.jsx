@@ -20,7 +20,7 @@ export default function Checkout() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { subscriptions, gyms, gymId, initiatePayment } = useApp()
-  const { currentUser } = useAuth()
+  const { currentUser, userProfile } = useAuth()
 
   const subId = searchParams.get('subId')
   const paymentType = searchParams.get('type') || 'new'
@@ -54,9 +54,44 @@ export default function Checkout() {
   const sub = useMemo(() => subscriptions.find(s => s.id === subId) || fallbackSub, [subscriptions, subId, fallbackSub])
   const gym = useMemo(() => gyms.find(g => g.id === sub?.gymId), [gyms, sub])
 
-  const [name, setName] = useState(gym?.ownerName || sub?.gymName || '')
-  const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
+  // Billing details pre-fill from the logged-in session (auth user, profile,
+  // gym row). Only USER EDITS are stored in state (`edits`) — each rendered
+  // value is the user's edit if present, else the session-derived pre-fill.
+  // Fields stay fully editable, missing data leaves them blank for manual
+  // entry, and later-arriving session data fills blanks automatically
+  // without ever clobbering a manual edit. Phone is normalized to a raw
+  // 10-digit number (strips +91 / spaces / leading zeros) as the payment
+  // gateway expects.
+  const [edits, setEdits] = useState({})
+
+  const cleanPhone = useCallback((raw) => {
+    let d = String(raw || '').replace(/\D/g, '')
+    d = d.replace(/^0+/, '')
+    if (d.length > 10 && d.startsWith('91')) d = d.slice(2)
+    return d.length === 10 ? d : ''
+  }, [])
+
+  const prefill = useMemo(() => {
+    const u = currentUser
+    const p = userProfile
+    const g = gym
+    return {
+      name: u?.userMetadata?.full_name
+        || u?.displayName
+        || p?.name
+        || p?.fullName
+        || g?.ownerName
+        || '',
+      email: u?.email || p?.email || g?.email || '',
+      phone: cleanPhone(
+        u?.phoneNumber || u?.userMetadata?.phone || p?.phone || g?.phone,
+      ),
+    }
+  }, [currentUser, userProfile, gym, cleanPhone])
+
+  const name = edits.name ?? prefill.name
+  const email = edits.email ?? prefill.email
+  const phone = edits.phone ?? prefill.phone
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
@@ -244,7 +279,7 @@ export default function Checkout() {
               className="form-input"
               type="text"
               value={name}
-              onChange={e => setName(e.target.value)}
+              onChange={e => setEdits(prev => ({ ...prev, name: e.target.value }))}
               placeholder="Enter your full name"
               style={{ width: '100%' }}
             />
@@ -257,7 +292,7 @@ export default function Checkout() {
               className="form-input"
               type="email"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={e => setEdits(prev => ({ ...prev, email: e.target.value }))}
               placeholder="billing@example.com"
               style={{ width: '100%' }}
             />
@@ -270,7 +305,7 @@ export default function Checkout() {
               className="form-input"
               type="tel"
               value={phone}
-              onChange={e => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              onChange={e => setEdits(prev => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))}
               placeholder="Enter 10-digit mobile number"
               style={{ width: '100%' }}
               maxLength={10}

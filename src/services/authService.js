@@ -38,6 +38,9 @@ export function adaptSupabaseUser(user) {
       creationTime: user.created_at || null,
       lastSignInTime: user.last_sign_in_at || user.created_at || null,
     },
+    // Raw GoTrue user_metadata (name/phone stashed at signup) — used by
+    // billing prefill and any other consumer needing signup-time fields.
+    userMetadata: meta,
     providerId: 'supabase',
   }
 }

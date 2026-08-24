@@ -36,14 +36,13 @@ const PLAN_OPTIONS = ['Standard', 'Premium', 'Quarterly', 'Annual', 'Lifetime']
 function getAmount(plan) { return PLAN_AMOUNTS[plan] || 0 }
 function formatAmount(plan) { return `₹${(getAmount(plan) / 100).toFixed(2)}` }
 
-// History rows: fulfill_payment stores RUPEES in changes.amount; legacy
-// client-written rows stored paise — convert only implausible magnitudes.
-// Zero/null falls back to the plan price (paise → rupees).
+// History rows: amounts are already normalized to RUPEES by mapHistoryRow
+// (subscriptionService.js), which resolves the mixed writer units (payment
+// rows = rupees, legacy lifecycle rows = paise). Zero/null falls back to the
+// plan price (paise → rupees).
 function historyAmount(h, fallbackPlan) {
-  const c = h?.changes || {}
-  const raw = Number(h?.amount ?? c.amount ?? c.amount_paid ?? c.price ?? 0)
-  const rupees = raw >= 10000 ? raw / 100 : raw
-  if (rupees > 0) return rupees
+  const amt = Number(h?.amount)
+  if (Number.isFinite(amt) && amt > 0) return amt
   const plan = h?.planName || fallbackPlan
   return (PLAN_AMOUNTS[plan] || 0) / 100
 }
