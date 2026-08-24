@@ -36,6 +36,25 @@ const PLAN_OPTIONS = ['Standard', 'Premium', 'Quarterly', 'Annual', 'Lifetime']
 function getAmount(plan) { return PLAN_AMOUNTS[plan] || 0 }
 function formatAmount(plan) { return `₹${(getAmount(plan) / 100).toFixed(2)}` }
 
+// History rows: fulfill_payment stores RUPEES in changes.amount; legacy
+// client-written rows stored paise — convert only implausible magnitudes.
+// Zero/null falls back to the plan price (paise → rupees).
+function historyAmount(h, fallbackPlan) {
+  const raw = Number(h?.amount ?? 0)
+  const rupees = raw >= 10000 ? raw / 100 : raw
+  if (rupees > 0) return rupees
+  return (PLAN_AMOUNTS[fallbackPlan] || 0) / 100
+}
+
+const HISTORY_STATUS_ACTIVE = { background: 'rgba(16,185,129,0.1)', color: '#10b981' }
+const HISTORY_STATUS_EXPIRED = { background: 'rgba(239,68,68,0.1)', color: '#ef4444' }
+const HISTORY_STATUS_OTHER = { background: 'rgba(245,158,11,0.1)', color: '#f59e0b' }
+function historyStatusStyle(status) {
+  if (status === 'active' || status === 'completed') return HISTORY_STATUS_ACTIVE
+  if (status === 'expired') return HISTORY_STATUS_EXPIRED
+  return HISTORY_STATUS_OTHER
+}
+
 const benefits = [
   { icon: '👥', title: 'Member Management', desc: 'Full profiles, check-ins, plans & communication' },
   { icon: '💰', title: 'Payments', desc: 'PhonePe integration, invoices & revenue analytics' },
@@ -326,17 +345,16 @@ export default function GymSubscription() {
                       {subscriptionHistory.map(h => (
                         <tr key={h.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                           <td style={{ padding: '10px 16px', fontWeight: 600, color: 'var(--text-muted)' }}>{h.action || '—'}</td>
-                          <td style={{ padding: '10px 16px', color: 'var(--text-muted)' }}>{h.planName || '—'}</td>
-                          <td style={{ padding: '10px 16px', color: 'var(--text-muted)' }}>₹{(h.amount != null ? (h.amount / 100) : 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                          <td style={{ padding: '10px 16px', color: 'var(--text-muted)' }}>{h.planName || h.changes?.planName || sub?.planName || '—'}</td>
+                          <td style={{ padding: '10px 16px', color: 'var(--text-muted)' }}>{`₹${historyAmount(h, sub?.planName).toFixed(2)}`}</td>
                           <td style={{ padding: '10px 16px', fontSize: 12, color: 'var(--text-dim)' }}>
                             {h.createdAt?.seconds ? new Date(h.createdAt.seconds * 1000).toLocaleDateString() : h.createdAt || h.startDate || '—'}
                           </td>
                           <td style={{ padding: '10px 16px' }}>
                             <span style={{
                               padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600,
-                              background: h.status === 'active' ? 'rgba(16,185,129,0.1)' : h.status === 'expired' ? 'rgba(239,68,68,0.1)' : 'rgba(245,158,11,0.1)',
-                              color: h.status === 'active' ? '#10b981' : h.status === 'expired' ? '#ef4444' : '#f59e0b'
-                            }}>{h.status}</span>
+                              ...historyStatusStyle(h.status)
+                            }}>{h.status || 'active'}</span>
                           </td>
                         </tr>
                       ))}

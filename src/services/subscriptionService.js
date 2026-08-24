@@ -13,16 +13,31 @@ function getDeviceLimit(planType) {
   }
 }
 
-// Supabase subscription_history row → Firestore-shaped record
+// Supabase subscription_history row → Firestore-shaped record.
+// plan/amount/status live inside the `changes` jsonb (no flat columns) —
+// flatten the well-known keys written by fulfill_payment + client writers
+// so pages can bind row.planName / row.amount / row.status directly.
 function mapHistoryRow(r) {
+  const c = (r && r.changes) || {}
   return {
     id: r.id,
     gymId: r.gym_id || '',
     subscriptionId: r.subscription_id || '',
-    action: r.action || '',
+    action: r.action || c.action || '',
     actorUid: r.actor_uid || '',
-    changes: r.changes || {},
+    changes: c,
     createdAt: r.created_at || null,
+    // flattened conveniences (amount is RUPEES for fulfill_payment rows;
+    // legacy client-written rows may carry paise — display layer guards)
+    planId: c.planId || '',
+    planName: c.planName || '',
+    amount: c.amount != null ? Number(c.amount) : null,
+    currency: c.currency || 'INR',
+    status: c.status || '',
+    startDate: c.startDate || null,
+    expiryDate: c.expiryDate || null,
+    paymentId: c.paymentId || '',
+    transactionId: c.transactionId || '',
   }
 }
 
