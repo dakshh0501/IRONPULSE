@@ -11,6 +11,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { getPaymentAttempt } from '../services/paymentService'
 import { verifyCashfreePayment } from '../services/cashfreeService'
+import { PLAN_AMOUNTS } from '../constants/plans'
 import LoadingScreen from '../components/LoadingScreen'
 
 const POLL_INTERVAL = 10000
@@ -44,6 +45,15 @@ const STATUS_CONFIG = {
     bg: 'var(--bg2)',
     border: 'var(--border)',
   },
+}
+
+// Human-readable labels for our internal verification statuses — used as a
+// last-resort Order Status display when no raw gateway state is available.
+const VERIFY_STATUS_LABELS = {
+  success: 'Success',
+  pending: 'Pending',
+  failed: 'Failed',
+  cancelled: 'Cancelled',
 }
 
 function useCountdown(targetIso) {
@@ -409,6 +419,7 @@ function CashfreePaymentStatus({ attemptId, orderId }) {
 
   const [status, setStatus] = useState('loading')
   const [attempt, setAttempt] = useState(null)
+  const [verifyInfo, setVerifyInfo] = useState(null)
   const [error, setError] = useState(null)
 
   useEffect(() => {
@@ -417,7 +428,10 @@ function CashfreePaymentStatus({ attemptId, orderId }) {
 
     const verify = async () => {
       try {
-        // Display-only lookup; verification runs regardless of its result
+        // Display-only lookup; verification runs regardless of its result.
+        // NOTE: this read is RLS-gated (gym_owner cannot select
+        // payment_attempts), so it may legitimately return null — the
+        // verify response below is the primary display source.
         let data = null
         try {
           data = await getPaymentAttempt(attemptId)
@@ -429,6 +443,7 @@ function CashfreePaymentStatus({ attemptId, orderId }) {
 
         const result = await verifyCashfreePayment(attemptId)
         if (cancelled) return
+        setVerifyInfo(result || null)
 
         if (result.error && !result.status) {
           setStatus('error')
@@ -451,6 +466,8 @@ function CashfreePaymentStatus({ attemptId, orderId }) {
       try {
         const result = await verifyCashfreePayment(attemptId)
         if (cancelled) return
+
+        setVerifyInfo(result || null)
 
         if (result.error && !result.status) {
           setStatus('error')
@@ -479,8 +496,24 @@ function CashfreePaymentStatus({ attemptId, orderId }) {
   }, [attemptId])
 
   const config = STATUS_CONFIG[status] || STATUS_CONFIG.pending
-  const amount = attempt?.finalAmount != null ? Number(attempt.finalAmount / 100).toFixed(2) : '0.00'
-  const displayOrderId = attempt?.cashfreeOrderId || orderId || ''
+
+  // Amount precedence: cashfree-verify's `amount` (RUPEES, server-side) →
+  // attempt row (paise) → requested plan price (paise). Never renders ₹0.00
+  // while a priced plan is known.
+  let amount = '0.00'
+  if (verifyInfo?.amount != null && Number(verifyInfo.amount) > 0) {
+    amount = Number(verifyInfo.amount).toFixed(2)
+  } else if (attempt?.finalAmount > 0) {
+    amount = Number(attempt.finalAmount / 100).toFixed(2)
+  } else if (attempt?.plan && PLAN_AMOUNTS[attempt.plan] > 0) {
+    amount = Number(PLAN_AMOUNTS[attempt.plan] / 100).toFixed(2)
+  }
+
+  // Raw gateway state (e.g. PAID/ACTIVE) → attempt row → readable label for
+  // the page's own verification status.
+  const orderStatusDisplay =
+    verifyInfo?.orderStatus || attempt?.orderStatus || VERIFY_STATUS_LABELS[status] || 'N/A'
+  const displayOrderId = verifyInfo?.orderId || attempt?.cashfreeOrderId || orderId || ''
 
   return (
     <div style={{
@@ -587,7 +620,7 @@ function CashfreePaymentStatus({ attemptId, orderId }) {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>Order Status</span>
-                  <span style={{ fontWeight: 600, fontSize: 13 }}>{attempt?.orderStatus || 'N/A'}</span>
+                  <span style={{ fontWeight: 600, fontSize: 13 }}>{orderStatusDisplay}</span>
                 </div>
               </div>
             </div>
@@ -599,6 +632,7 @@ function CashfreePaymentStatus({ attemptId, orderId }) {
                     setError(null)
                     try {
                       const result = await verifyCashfreePayment(attemptId)
+                      setVerifyInfo(result || null)
                       if (result.error && !result.status) {
                         setError(result.error)
                         return

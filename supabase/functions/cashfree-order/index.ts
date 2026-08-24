@@ -11,7 +11,7 @@
 // plans are rejected with 400 BEFORE any order or attempt row is created.
 
 import {
-  json,
+  json as jsonResponse,
   loadCashfreeConfig,
   generateCashfreeOrderId,
   generatePaymentId,
@@ -21,7 +21,14 @@ import {
 import { adminClient } from '../_shared/db.ts'
 import type { SupabaseClient } from '../_shared/supabase.ts'
 import { authenticateCaller, isPaymentInitiator } from '../_shared/auth.ts'
-import { withCors } from '../_shared/cors.ts'
+import { corsHeaders } from '../_shared/cors.ts'
+
+// Browser-invoked callable: EVERY response (200/400/4xx/5xx) carries the
+// unified CORS headers, and the preflight OPTIONS request is answered
+// directly by the handler below — no response path can omit CORS.
+function json(data: unknown, status = 200): Response {
+  return jsonResponse(data, status, { ...corsHeaders })
+}
 
 // Canonical payable plans (display casing matches src/constants/plans.js).
 // Trial is deliberately excluded — ₹0 plans can never enter paid checkout.
@@ -58,6 +65,11 @@ async function loadPlanPricing(db: SupabaseClient): Promise<Record<string, numbe
 }
 
 const handler = async (req: Request): Promise<Response> => {
+  // Preflight — browsers send OPTIONS without credentials; answer immediately.
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
+  }
+
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
 
   const { caller, error: authError } = await authenticateCaller(req)
@@ -131,12 +143,15 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   // ── pending idempotency (returns existing order when it has one) ──
+  // Only reuse NON-expired pendings: an expired session is dead (SDK checkout
+  // can never complete), so it must fall through to fresh order creation.
   if (subscriptionId) {
     const { data: existing } = await db
       .from('payment_attempts')
       .select('id, payment_session_id, cashfree_order_id')
       .eq('subscription_id', subscriptionId)
       .eq('status', 'pending')
+      .gt('expires_at', new Date().toISOString())
       .limit(1)
     if (existing && existing.length > 0 && existing[0].cashfree_order_id) {
       return json({
@@ -262,4 +277,4 @@ const handler = async (req: Request): Promise<Response> => {
   }
 }
 
-Deno.serve(withCors(handler))
+Deno.serve(handler)

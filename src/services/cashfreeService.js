@@ -65,7 +65,13 @@ export async function createCashfreeOrder(params) {
 /**
  * Verify a Cashfree order server-side (mirrors refreshPaymentStatus).
  * @param {string} attemptId — paymentAttempts doc id
- * @returns {Promise<{status: 'pending'|'success'|'failed'|'cancelled', error}>}
+ * @returns {Promise<{status: 'pending'|'success'|'failed'|'cancelled', error,
+ *   amount?: number|null, orderStatus?: string|null, plan?: string|null,
+ *   orderId?: string|null, paymentMethod?: string|null, currency?: string|null}>}
+ *   Display extras (all optional, server-authoritative): `amount` is RUPEES
+ *   (converted server-side from the stored paise value); `orderStatus` is the
+ *   raw Cashfree order state (e.g. PAID, ACTIVE). Absent on auth/error
+ *   responses that carry no attempt.
  */
 export async function verifyCashfreePayment(attemptId) {
     // Supabase mode: cashfree-verify Edge Function (Step 8G).

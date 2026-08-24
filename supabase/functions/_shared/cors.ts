@@ -14,6 +14,19 @@
 // are accepted; every other origin gets no CORS headers and the browser
 // blocks the request (fail-closed).
 
+/**
+ * Unified CORS headers for browser-invoked (callable) Edge Functions.
+ * Spread into EVERY Response returned by a handler and used to answer
+ * OPTIONS preflight directly, so no response path can ever omit CORS.
+ * Supabase-js invoke() sends: authorization + content-type + x-client-info;
+ * apikey is included for clients that attach it.
+ */
+export const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+};
+
 /** Origins allowed to call browser-invoked functions. `'*'` enables any origin. */
 export const ALLOWED_ORIGINS = [
   '*',

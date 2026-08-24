@@ -84,12 +84,15 @@ const handler = async (req: Request): Promise<Response> => {
   const db = adminClient()
 
   // ── pending-attempt idempotency (createPayment parity) ──
+  // Only reuse NON-expired pendings: a past-expires_at attempt holds a dead
+  // redirect URL, so it must fall through to fresh order creation.
   if (subscriptionId) {
     const { data: existing } = await db
       .from('payment_attempts')
       .select('id, redirect_url')
       .eq('subscription_id', subscriptionId)
       .eq('status', 'pending')
+      .gt('expires_at', new Date().toISOString())
       .limit(1)
     if (existing && existing.length > 0) {
       return json({ attemptId: existing[0].id, redirectUrl: existing[0].redirect_url, error: null })
