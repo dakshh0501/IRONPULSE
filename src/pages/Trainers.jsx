@@ -529,7 +529,6 @@ export default function Trainers() {
       const bClients = members.filter(m => m.trainerId === b.id).length
       return bClients - aClients
     })[0]
-    const today = todayStr()
     const availableNow = trainers.filter(t => {
       const todayName = new Date().toLocaleDateString('en-US', { weekday:'short' }).slice(0, 3)
       return (t.days||[]).includes(todayName)

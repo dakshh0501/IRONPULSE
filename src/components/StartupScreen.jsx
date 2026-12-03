@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { BRAND } from '../config/branding'
 import HexBackground from './HexBackground'
 

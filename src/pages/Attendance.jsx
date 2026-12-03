@@ -124,7 +124,7 @@ function PeakHoursChart({ logs }) {
 }
 
 // ─── Quick Check-In ─────────────────────────────────────────
-function QuickCheckIn({ members, onCheckIn, onOpenScanner, scanResult, todayLogs, totalCheckins }) {
+function QuickCheckIn({ members, onCheckIn, onOpenScanner, todayLogs, totalCheckins }) {
   const [q, setQ] = useState('')
   const term = q.toLowerCase()
 
@@ -387,8 +387,6 @@ export default function Attendance() {
 
   const todayLogs    = useMemo(() => attendance.filter(l => l.date === todayStr), [attendance, todayStr])
   const totalCheckins = todayLogs.length
-  const qrCheckins    = useMemo(() => todayLogs.filter(l => l.method === 'QR').length, [todayLogs])
-  const avgDuration   = useMemo(() => Math.round(todayLogs.reduce((s, l) => s + (l.duration || 0), 0) / (todayLogs.length || 1)), [todayLogs])
   const peakHour      = useMemo(() => {
     const hrs = {}
     todayLogs.forEach(l => { if (l.time) { const h = l.time.split(':')[0]; hrs[h] = (hrs[h] || 0) + 1 } })

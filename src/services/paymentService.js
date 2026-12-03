@@ -250,7 +250,7 @@ export async function refreshPaymentStatus(attemptId) {
  * @param {Object} paymentRequest - from buildPaymentRequest()
  * @returns {string} the Firestore document ID
  */
-export async function savePaymentAttempt(paymentRequest) {
+export async function savePaymentAttempt(_paymentRequest) {
     // Payment attempts are owned by the payment Cloud Functions
     // (createPayment/verifyPayment/cashfreeWebhook). Supabase mode must never
     // write them client-side — the createPayment callable persists attempts
@@ -263,7 +263,7 @@ export async function savePaymentAttempt(paymentRequest) {
  * @param {string} docId - Firestore document ID
  * @param {Object} updates - fields to update
  */
-export async function updatePaymentAttempt(docId, updates) {
+export async function updatePaymentAttempt(_docId, _updates) {
     // See savePaymentAttempt — attempts are updated by the payment Cloud
     // Functions (verifyPayment/phonePeCallback/cashfreeWebhook) server-side.
     throw new Error('updatePaymentAttempt is Cloud-Function-owned (supabase mode): status updates happen server-side')
@@ -306,7 +306,7 @@ export function subscribeToPaymentAttempts(callback, gymId, onError) {
  * Find pending payment attempts for a subscription.
  * Useful for checking if a payment is already in progress.
  */
-export async function getPendingAttemptsForSubscription(subscriptionId, gymId) {
+export async function getPendingAttemptsForSubscription(_subscriptionId, _gymId) {
     // Supabase mode: pending-attempt detection is handled server-side by the
     // payment Cloud Functions (createPayment returns an existing attempt id).
     return []

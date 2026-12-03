@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../../context/AppContext'
-import { useAuth } from '../../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, AreaChart, Area } from 'recharts'
 import { computePlatformHealth, generatePlatformInsights } from '../../services/ai/insightEngine'
@@ -115,7 +114,6 @@ function PlatformCharts({ gyms, subscriptions, payments }) {
   }, [gyms])
 
   const avgRevenue = revenueData.length > 0 ? revenueData.reduce((s, r) => s + r.revenue, 0) / revenueData.length : 0
-  const maxRevenue = revenueData.length > 0 ? Math.max(...revenueData.map(r => r.revenue)) : 1
   const avgGymGrowth = gymGrowth.length > 0 ? Math.round(gymGrowth.reduce((s, g) => s + g.count, 0) / gymGrowth.length) : 0
 
   const chartCard = (title, subtitle, children) => (
@@ -283,7 +281,6 @@ function SystemHealth() {
 export default function PlatformDashboard() {
   const navigate = useNavigate()
   const { gyms, subscriptions, payments, members, trainers, pendingCount, supportTickets, whatsappCampaigns = [] } = useApp()
-  const { effectiveRole } = useAuth()
 
   // ── AI Platform Insights (Sprint 79E) — memoized, live data ──
   const platformInsightData = useMemo(() => ({

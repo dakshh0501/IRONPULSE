@@ -43,7 +43,7 @@ import { exportChat } from '../../services/ai/chatExporter'
 import MessageBubble from './MessageBubble'
 import MarkdownText from './MarkdownText'
 import TypingIndicator from './TypingIndicator'
-import SuggestionChips, { ROLE_PROMPTS } from './SuggestionChips'
+import SuggestionChips from './SuggestionChips'
 import ConversationSidebar from './ConversationSidebar'
 
 const toUiMessage = (id, role, text, time, extra) => ({ id, role, text, time, ...(extra || {}) })
@@ -85,7 +85,6 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
 
   // ── Composer / session ─────────────────────────────────────
   const [input, setInput] = useState('')
-  const [chips, setChips] = useState(() => ROLE_PROMPTS[role] || ROLE_PROMPTS.gym_admin)
   const [exportOpen, setExportOpen] = useState(false)
 
   const endRef = useRef(null)
@@ -280,9 +279,8 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
     setDbMessages([])
     setStreamingText('')
     setSendError('')
-    setChips(ROLE_PROMPTS[role] || ROLE_PROMPTS.gym_admin)
     if (inputRef.current) inputRef.current.focus()
-  }, [lastConvKey, role])
+  }, [lastConvKey])
 
   const handleTab = useCallback((nextTab) => {
     if (nextTab === null) { setSidebarOpen(false); return }
@@ -321,7 +319,6 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
     } else {
       finish()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [convs])
 
   const handleLoadMore = useCallback(async () => {
@@ -407,7 +404,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
       console.error('[Pulse AI] export failed:', err.message)
       showNotice('Export failed — please try again.')
     }
-  }, [userName, gymName, role])
+  }, [userName, gymName, role, showNotice])
 
   // Create a conversation lazily on the first message of a new chat.
   const ensureUserConversation = useCallback(async (firstPrompt) => {
@@ -467,7 +464,6 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
       await persistAndShow(convId, 'user', text)
       await persistAndShow(convId, 'assistant', replyText)
       bumpConvMeta(convId, replyText, 2)
-      setChips(ROLE_PROMPTS[role] || ROLE_PROMPTS.gym_admin)
     }
 
     // ── Confirmation gate (destructive commands) ────────────
@@ -548,7 +544,6 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
           }
         )
       bumpConvMeta(convId, reply.text, 1)
-      if (reply.nextSuggestions?.length) setChips(reply.nextSuggestions)
       // Actions — confirmations arm the yes/no gate above;
       // executable actions are delivered to the target page.
       if (reply.action?.kind === 'confirm') {
@@ -558,7 +553,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
       }
       // Navigation commands — react-router, no page reload.
       if (reply.navigation?.path) navigate(reply.navigation.path)
-    } catch (err) {
+    } catch {
       // A REAL send failure — not a persistence hiccup (persistAndShow
       // never throws). Keep the user prompt visible and give a useful
       // next step instead of masking the failure with a generic line.

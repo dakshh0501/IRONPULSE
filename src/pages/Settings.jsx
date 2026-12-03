@@ -47,10 +47,10 @@ const ACCENT_COLORS = [
 ]
 
 const DEFAULT_GYM = {
-  name:'IronForge Gym', tagline:'Train Hard. Stay Strong.',
+  name:'IRONPULSE', tagline:'Train Hard. Stay Strong.',
   address:'12, Fitness Avenue, Sector 18, Noida, UP 201301',
   contact:'+91 98765 00001', email:'admin@ironpulse.app',
-  website:'www.ironforge.in', openTime:'05:30', closeTime:'22:00',
+  website:'ironpulse-liart.vercel.app', openTime:'05:30', closeTime:'22:00',
   timezone:'Asia/Kolkata', currency:'INR',
 }
 
@@ -82,9 +82,8 @@ export default function Settings() {
   const navigate = useNavigate()
   const { darkMode, setDarkMode, gymId, currentSubscription,
     addSupportTicket, addFeatureRequest, referralSettings } = useApp()
-  const { currentUser, userProfile, logout, updateUserProfile, sendVerificationEmail, refreshEmailStatus, effectiveRole, biometricEnabled, biometricType, enableBiometric, disableBiometric, getBiometricTypeName } = useAuth()
+  const { currentUser, userProfile, logout, updateUserProfile, sendVerificationEmail, effectiveRole, biometricEnabled, biometricType, enableBiometric, disableBiometric, getBiometricTypeName } = useAuth()
 
-  const isSuperAdmin = effectiveRole === 'super_admin'
   const isAdmin = ['super_admin', 'gym_admin'].includes(effectiveRole)
   const allowedNav = SETTINGS_NAV.filter(t => !t.adminOnly || isAdmin)
   const [activeTab, setActiveTab] = useState('profile')
@@ -109,7 +108,6 @@ export default function Settings() {
   const [gymSaved, setGymSaved] = useState(false)
   const [gymError, setGymError] = useState('')
   const [gymLoading, setGymLoading] = useState(true)
-  const [logoFile, setLogoFile] = useState(null)
   const [logoProgress, setLogoProgress] = useState(0)
   const [logoError, setLogoError] = useState('')
   const [deleteError, setDeleteError] = useState('')
@@ -134,7 +132,6 @@ export default function Settings() {
     const allowed = ['image/jpeg','image/jpg','image/png','image/webp']
     if (!allowed.includes(file.type)) { setLogoError('Only JPG, PNG, WEBP accepted.'); return }
     if (file.size > 5*1024*1024) { setLogoError('File must be under 5MB.'); return }
-    setLogoFile(file)
     const previewUrl = URL.createObjectURL(file)
     setGym('logoUrl', previewUrl)
     try {
@@ -145,7 +142,7 @@ export default function Settings() {
     } catch { setLogoError('Could not extract color from image.') }
     try {
       const { downloadUrl } = await uploadGymLogo(file, setLogoProgress, gymId)
-      setGym('logoUrl', downloadUrl); setLogoFile(null); setLogoProgress(0)
+      setGym('logoUrl', downloadUrl); setLogoProgress(0)
     } catch { setLogoError('Upload failed. The logo preview is local only.') }
   }
 
@@ -231,7 +228,7 @@ export default function Settings() {
       })
       .catch(() => setProfileError('Failed to load profile'))
       .finally(() => setProfileLoading(false))
-  }, [currentUser?.uid])
+  }, [currentUser?.uid, currentUser?.displayName, currentUser?.email, currentUser?.photoURL, gymId])
 
   const saveProfile = async () => {
     if (!currentUser?.uid) return
@@ -438,7 +435,6 @@ export default function Settings() {
 
   // ── Support ─────────────────────────────────────────────
   const { gymSettings } = useApp()
-  const gymContact = gymSettings?.contact || '+91 98765 00001'
   const gymEmail = gymSettings?.email || 'admin@ironpulse.app'
   const [ticketForm, setTicketForm] = useState({ subject:'', category:'Bug Report', description:'' })
   const [ticketSaving, setTicketSaving] = useState(false)
@@ -778,7 +774,7 @@ export default function Settings() {
                   <div className="form-row">
                     <div className="form-group">
                       <label className="form-label">Gym Name</label>
-                      <input className="form-input" value={gymForm.name} onChange={e => setGym('name', e.target.value)} placeholder="IronForge Gym" />
+                      <input className="form-input" value={gymForm.name} onChange={e => setGym('name', e.target.value)} placeholder="IRONPULSE" />
                     </div>
                     <div className="form-group">
                       <label className="form-label">Owner Name</label>
@@ -855,7 +851,7 @@ export default function Settings() {
                       <div>
                         <input ref={fileInputRef} type="file" accept="image/jpeg,image/jpg,image/png,image/webp" onChange={handleLogoSelect} style={{ display:'none' }} />
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => fileInputRef.current?.click()}>{gymForm.logoUrl ? 'Change Logo' : 'Upload Logo'}</button>
-                        {gymForm.logoUrl && <button type="button" className="btn btn-ghost btn-sm" style={{ color:'var(--red)', marginLeft:8 }} onClick={() => { setGym('logoUrl',''); setGym('primaryColor',''); setLogoFile(null) }}>Remove</button>}
+                        {gymForm.logoUrl && <button type="button" className="btn btn-ghost btn-sm" style={{ color:'var(--red)', marginLeft:8 }} onClick={() => { setGym('logoUrl',''); setGym('primaryColor','') }}>Remove</button>}
                         <p className="settings-field-hint">PNG or JPG, max 5MB</p>
                         {logoProgress > 0 && (
                           <div className="settings-progress"><div className="settings-progress-bar" style={{ width:`${logoProgress}%` }} /></div>

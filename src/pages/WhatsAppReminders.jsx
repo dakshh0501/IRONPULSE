@@ -54,14 +54,13 @@ export default function WhatsAppReminders() {
     })
   }, [whatsappConfig])
   const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState(false)
   const [testPhone, setTestPhone] = useState('')
   const [testResult, setTestResult] = useState('')
   const [announceMemberId, setAnnounceMemberId] = useState('')
-  const [announceBody, setAnnounceBody] = useState('')
+  const [announceBody] = useState('')
   const [showLegacy, setShowLegacy] = useState(false)
 
-  const gymName = gymSettings?.name || 'IronForge';
+  const gymName = gymSettings?.name || 'IRONPULSE';
 
   // ── Provider status (no listeners — direct current snapshot) ──
   const providers = useMemo(() => {

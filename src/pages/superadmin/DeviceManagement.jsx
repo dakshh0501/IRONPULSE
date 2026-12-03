@@ -415,12 +415,6 @@ function StatusBadge({ status }) {
   )
 }
 
-function formatDate(d) {
-  if (!d) return '—'
-  const date = d?.seconds ? new Date(d.seconds * 1000) : new Date(d)
-  return isNaN(date.getTime()) ? '—' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
 function formatDateTime(d) {
   if (!d) return '—'
   const date = d?.seconds ? new Date(d.seconds * 1000) : new Date(d)
@@ -443,13 +437,19 @@ export default function SuperAdminDeviceManagement() {
   const [actionError, setActionError] = useState('')
 
   useEffect(() => {
+    let initialTimer = null
+    let settled = false
     const unsub = subscribeToAllDevices((devices) => {
       setAllDevices(devices)
-      if (initLoading) {
-        setTimeout(() => setInitLoading(false), 400)
+      if (!settled) {
+        settled = true
+        initialTimer = setTimeout(() => setInitLoading(false), 400)
       }
     })
-    return unsub
+    return () => {
+      if (initialTimer) clearTimeout(initialTimer)
+      unsub?.()
+    }
   }, [])
 
   useEffect(() => {

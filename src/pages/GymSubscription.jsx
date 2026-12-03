@@ -151,7 +151,7 @@ export default function GymSubscription() {
       }
       await renewSubscription(selectedPlan, selectedPlan.toLowerCase(), amount)
       setShowRenew(false)
-    } catch (err) {
+    } catch {
       setActionError('Renewal failed. Please try again.')
     } finally { setSaving('') }
   }
@@ -166,7 +166,7 @@ export default function GymSubscription() {
       }
       await upgradeSubscription(selectedPlan, selectedPlan.toLowerCase(), amount)
       setShowUpgrade(false)
-    } catch (err) {
+    } catch {
       setActionError('Upgrade failed. Please try again.')
     } finally { setSaving('') }
   }
@@ -180,7 +180,7 @@ export default function GymSubscription() {
       const d = new Date(base); d.setDate(d.getDate() + extendDays)
       await extendSubscription(d.toISOString())
       setShowExtend(false)
-    } catch (err) {
+    } catch {
       setActionError('Extension failed. Please try again.')
     } finally { setSaving('') }
   }
@@ -188,7 +188,7 @@ export default function GymSubscription() {
     setActionError(''); setSaving('activate')
     try {
       await reactivateSubscription()
-    } catch (err) {
+    } catch {
       setActionError('Reactivation failed. Please try again.')
     } finally { setSaving('') }
   }

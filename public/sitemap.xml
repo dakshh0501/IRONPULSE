@@ -2,61 +2,61 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://ironpulse.app/</loc>
+    <loc>https://ironpulse-liart.vercel.app/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://ironpulse.app/features</loc>
+    <loc>https://ironpulse-liart.vercel.app/features</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ironpulse.app/pricing</loc>
+    <loc>https://ironpulse-liart.vercel.app/pricing</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ironpulse.app/contact</loc>
+    <loc>https://ironpulse-liart.vercel.app/contact</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ironpulse.app/about</loc>
+    <loc>https://ironpulse-liart.vercel.app/about</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ironpulse.app/privacy</loc>
+    <loc>https://ironpulse-liart.vercel.app/privacy</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://ironpulse.app/terms</loc>
+    <loc>https://ironpulse-liart.vercel.app/terms</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://ironpulse.app/license</loc>
+    <loc>https://ironpulse-liart.vercel.app/license</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://ironpulse.app/cookies</loc>
+    <loc>https://ironpulse-liart.vercel.app/cookies</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://ironpulse.app/auth</loc>
+    <loc>https://ironpulse-liart.vercel.app/auth</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>

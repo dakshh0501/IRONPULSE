@@ -51,7 +51,7 @@ export default function UsageAnalytics() {
       totalAttendance: attendance.length,
       totalInvoices: payments.length,
     }
-  }, [gyms, members, attendance, payments, now])
+  }, [members, attendance, payments, now])
 
   const topGyms = useMemo(() => {
     const counts = {}

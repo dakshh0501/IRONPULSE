@@ -136,7 +136,8 @@ function LogModal({ onSave, onClose, members, currentUser, initialData }) {
     }
     setSaving(true)
     setSaveError('')
-    const { id: _, ...data } = form
+    const data = { ...form }
+    delete data.id
     try {
       await onSave(initialData?.id ? { ...data, id: initialData.id } : data)
       onClose()

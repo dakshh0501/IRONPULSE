@@ -192,7 +192,6 @@ function DrawerOverlay({ open, onClose }) {
 }
 
 function convertStatusEventToTimeline(status) {
-  const now = new Date().toLocaleDateString()
   const events = []
   events.push({ title: 'Ticket Created', desc: 'Ticket was submitted', date: '—', dotColor: '#e8420a', active: true })
   if (status === 'In Progress' || status === 'Resolved' || status === 'Closed') {
@@ -431,7 +430,7 @@ export default function SuperAdminSupport() {
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [selectedTicket, setSelectedTicket] = useState(null)
-  const { supportTickets, supportTicketsLoading, featureRequests, featureRequestsLoading, gyms } = useApp()
+  const { supportTickets, supportTicketsLoading, featureRequests, gyms } = useApp()
   const [contactMessages, setContactMessages] = useState([])
   const [contactMessagesLoading, setContactMessagesLoading] = useState(true)
 

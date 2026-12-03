@@ -121,7 +121,6 @@ function PaymentDetailsDrawer({ invoice, onClose, onMarkPaid, gymName, gymSettin
     return () => window.removeEventListener('keydown', handler)
   }, [onClose])
 
-  const c       = STATUS_CFG[invoice.status]
   const balance = (Number(invoice.amount) || 0) - (Number(invoice.paid) || 0)
   const contactInfo = gymSettings?.contact || ''
   const addressInfo = gymSettings?.address || ''
@@ -662,7 +661,6 @@ function PaymentTable({ invoices, search, onSelectInvoice, onDelete, readOnly, s
               </tr>
             ) : paged.map((inv, i) => {
               const balance = (Number(inv.amount)||0) - (Number(inv.paid)||0)
-              const c = STATUS_CFG[inv.status]
               return (
                 <tr key={inv.firestoreId||i} className="pay-row" onClick={() => { onSelectInvoice(inv); setPage(1) }}>
                   <td style={{ color:'var(--text-dim)', fontSize:11 }}>{(page-1)*pageSize+i+1}</td>
@@ -722,7 +720,7 @@ export default function Payments() {
   const { payments, members, plans, addPayment, updatePayment, deletePayment, gymSettings } = useApp()
   const { effectiveRole } = useAuth()
   const isMember = effectiveRole === 'member'
-  const gymName = gymSettings?.name || 'IronForge Gym'
+  const gymName = gymSettings?.name || 'IRONPULSE'
   const invoices = payments
 
   const [viewInvoice, setViewInvoice] = useState(null)

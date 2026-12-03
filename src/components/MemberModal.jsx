@@ -99,7 +99,6 @@ export default function MemberModal({ member, prefill, trainers, onSave, onClose
       if (selectedFile && memberId) {
         const { downloadUrl } = await uploadMemberPhoto(selectedFile, memberId, setUploadProgress)
         await updateMemberService(memberId, { photoUrl: downloadUrl })
-        const authUid = payload.authUid || form.authUid || member?.authUid
         setPreviewUrl(downloadUrl)
       }
 

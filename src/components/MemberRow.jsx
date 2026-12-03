@@ -16,7 +16,7 @@ const STATUS_BADGE = Object.freeze({
 
 const MemberRow = memo(({ member, selectedIds, toggleSelect, isAdmin, isTrainer,
   setViewMember, setEditMember, setModalOpen, addPayment,
-  checkInMember, updateMember, setDelMember, plans, attendance
+  checkInMember, updateMember, setDelMember, plans
 }) => {
   const m = member
   return (

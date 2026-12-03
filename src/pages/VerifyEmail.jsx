@@ -20,8 +20,9 @@ export default function VerifyEmail() {
   const cooldownRef = useRef(null)
   const pollRef = useRef(null)
 
+  const cooldownActive = cooldown > 0
   useEffect(() => {
-    if (cooldown <= 0) return
+    if (!cooldownActive) return
     cooldownRef.current = setInterval(() => {
       setCooldown(prev => {
         if (prev <= 1) { clearInterval(cooldownRef.current); return 0 }
@@ -29,7 +30,7 @@ export default function VerifyEmail() {
       })
     }, 1000)
     return () => clearInterval(cooldownRef.current)
-  }, [cooldown > 0])
+  }, [cooldownActive])
 
   useEffect(() => {
     return () => { clearInterval(cooldownRef.current); clearInterval(pollRef.current) }

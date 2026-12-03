@@ -435,13 +435,6 @@ function formatDate(d) {
   return isNaN(date.getTime()) ? 'â€”' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-const ACTION_STYLE_MAP = {
-  generate: { bg: '#22c55e', label: 'Generate' },
-  regenerate: { bg: '#f59e0b', label: 'Regenerate' },
-  revoke: { bg: '#ef4444', label: 'Revoke' },
-  activate: { bg: '#22c55e', label: 'Activate' },
-}
-
 export default function LicenseKeys() {
   const { gyms, updateGym } = useApp()
   const [showGenerate, setShowGenerate] = useState(null)

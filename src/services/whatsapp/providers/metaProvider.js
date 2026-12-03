@@ -29,7 +29,7 @@ export class MetaProvider extends BaseProvider {
     return false
   }
 
-  async send({ phone, body, templateName = '' }) {
+  async send({ phone }) {
     if (!this.isConfigured()) {
       return { ok: false, error: 'META_NOT_CONFIGURED', code: '503' }
     }

@@ -314,7 +314,7 @@ function TicketDrawer({ ticket, open, onClose, drawerTab, setDrawerTab, replyTex
 }
 
 export default function Support() {
-  const { supportTickets, supportTicketsLoading, featureRequests, featureRequestsLoading, addSupportTicket, addFeatureRequest } = useApp()
+  const { supportTickets, supportTicketsLoading, featureRequests, addSupportTicket, addFeatureRequest } = useApp()
   const { currentUser, effectiveRole } = useAuth()
   const isAdmin = ['super_admin', 'admin', 'gym_admin', 'gym_owner'].includes(effectiveRole)
   const visibleTickets = isAdmin ? supportTickets : supportTickets.filter(t => t.createdBy === currentUser?.uid)
@@ -360,7 +360,7 @@ export default function Support() {
     if (!ticketForm.subject.trim() || !ticketForm.description.trim()) { setError('Subject and description are required'); return }
     setSubmitting(true); setError('')
     try { await addSupportTicket(ticketForm); setTicketForm({ subject: '', category: 'General Query', description: '' }) }
-    catch (e) { setError('Failed to submit ticket. Try again.') }
+    catch { setError('Failed to submit ticket. Try again.') }
     finally { resetForm() }
   }
 
@@ -368,7 +368,7 @@ export default function Support() {
     if (!featureForm.title.trim() || !featureForm.description.trim()) { setError('Title and description are required'); return }
     setSubmitting(true); setError('')
     try { await addFeatureRequest({ title: featureForm.title, description: featureForm.description, type: 'feature' }); setFeatureForm({ title: '', description: '' }) }
-    catch (e) { setError('Failed to submit. Try again.') }
+    catch { setError('Failed to submit. Try again.') }
     finally { resetForm() }
   }
 
@@ -382,7 +382,7 @@ export default function Support() {
         priority: bugForm.severity === 'Critical' ? 'urgent' : bugForm.severity === 'High' ? 'high' : 'normal',
       })
       setBugForm({ title: '', steps: '', severity: 'Medium', description: '' })
-    } catch (e) { setError('Failed to submit. Try again.') }
+    } catch { setError('Failed to submit. Try again.') }
     finally { resetForm() }
   }
 
@@ -390,7 +390,7 @@ export default function Support() {
     if (!feedbackForm.subject.trim() || !feedbackForm.message.trim()) { setError('Subject and message are required'); return }
     setSubmitting(true); setError('')
     try { await addFeatureRequest({ title: feedbackForm.subject, description: feedbackForm.message, type: 'feedback' }); setFeedbackForm({ subject: '', message: '' }) }
-    catch (e) { setError('Failed to submit. Try again.') }
+    catch { setError('Failed to submit. Try again.') }
     finally { resetForm() }
   }
 

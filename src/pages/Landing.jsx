@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
-  Users, QrCode, UserCheck, Dumbbell, UtensilsCrossed, IndianRupee,
-  BarChart3, Sparkles, MessageSquare, Gift, ShieldCheck, Zap, Cloud,
+  Users, QrCode, UserCheck, UtensilsCrossed, IndianRupee,
+  Sparkles, MessageSquare, Gift, ShieldCheck, Zap, Cloud,
   PieChart, Key, Check, X, ArrowRight, Monitor, Smartphone, Bot, Award,
   Building2, CreditCard
 } from 'lucide-react'

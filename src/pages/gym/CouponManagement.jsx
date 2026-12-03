@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
-import { Tag, Plus, Gift, Clock, CheckCircle, XCircle, Search, Copy } from 'lucide-react'
+import { Tag, Gift, CheckCircle, XCircle, Copy } from 'lucide-react'
 
 function formatDate(ts) {
   if (!ts) return '--'
@@ -12,7 +12,7 @@ function formatDate(ts) {
 
 export default function CouponManagement() {
   const { discountCoupons } = useApp()
-  const { currentUser } = useAuth()
+  useAuth()
 
   const [searchText, setSearchText] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')

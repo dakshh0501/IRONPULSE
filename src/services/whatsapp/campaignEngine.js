@@ -13,10 +13,8 @@
 // queries inside this module except the stat flush writes.
 // ─────────────────────────────────────────────────────────────
 
-import { renderTemplate, todayStr } from './messageTemplates'
+import { todayStr } from './messageTemplates'
 import { normalizePhone } from './providers/baseProvider'
-
-const DAY_MS = 24 * 60 * 60 * 1000
 
 export const AUDIENCE_TYPES = Object.freeze([
   { id: 'all',            label: 'All Members' },
@@ -47,8 +45,6 @@ export const REPEAT_MODES = Object.freeze([
   { id: 'cron',      label: 'Custom (cron)' },
 ])
 
-const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
-
 // ── Audience evaluation (pure — feed data from AppContext) ──
 // `owners` (optional 4th param, Sprint 81C) = gym docs carrying
 // {ownerName|gymName, phone, ownerUid} — powers the 'gym_owners'
@@ -59,7 +55,6 @@ export function evaluateAudience(audience = {}, members = [], payments = [], own
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const y = today.getFullYear(), mo = today.getMonth()
-  const key = todayStr()
 
   if (type === 'gym_owners') {
     return (owners || []).filter(g => g && g.phone).map(g => ({

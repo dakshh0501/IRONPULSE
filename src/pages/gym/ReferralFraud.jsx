@@ -1,8 +1,7 @@
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo } from 'react'
 import { useApp } from '../../context/AppContext'
-import { useAuth } from '../../context/AuthContext'
 import { checkReferralFraud } from '../../services/referralService'
-import { Shield, AlertTriangle, Ban, Link, Users, Smartphone, Clock, Search } from 'lucide-react'
+import { Shield, AlertTriangle, Ban, Clock, Search } from 'lucide-react'
 
 const FRAUD_CATEGORIES = {
   SELF_REFERRAL: { label: 'Self Referral', icon: '🔄', color: 'badge-red', desc: 'User referred themselves' },
@@ -177,7 +176,7 @@ export default function ReferralFraud() {
                 </tr>
               </thead>
               <tbody>
-                {filteredReports.map((fr, i) => (
+                {filteredReports.map((fr) => (
                   <tr key={fr.id}>
                     <td style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                       {formatDate(fr.referral.createdAt)}

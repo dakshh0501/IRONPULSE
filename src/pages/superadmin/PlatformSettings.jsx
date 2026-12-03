@@ -260,7 +260,7 @@ export default function PlatformSettings() {
       await saveSettings('platform', form)
       setSaved(true); setDirty(false)
       testTimer.current = setTimeout(() => setSaved(false), 2500)
-    } catch (e) {
+    } catch {
       setError('Save failed. Check your connection.')
     } finally { setSaving(false) }
   }
@@ -318,7 +318,7 @@ export default function PlatformSettings() {
         </div>
       </SettingRow>
       <SettingRow label="Footer Text" desc="Copyright text shown in the platform footer">
-        <InputField k="footerText" state={form} setState={set} placeholder="© 2025 IRONPULSE. All rights reserved." style={{ width:300 }} />
+        <InputField k="footerText" state={form} setState={set} placeholder="© 2026 IRONPULSE. All rights reserved." style={{ width:300 }} />
       </SettingRow>
     </SettingsCard>
   )

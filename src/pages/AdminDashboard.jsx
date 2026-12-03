@@ -19,7 +19,7 @@ export default function AdminDashboard() {
   const isAdmin = effectiveRole === 'super_admin' || effectiveRole === 'gym_admin'
 
   const ownerName = currentUser?.displayName || (effectiveRole === 'super_admin' ? 'Super Admin' : 'Admin')
-  const gymName = gymSettings?.name || 'IronForge Gym'
+  const gymName = gymSettings?.name || 'IRONPULSE'
 
   const { date: todayDate, str: todayStr, dateStr, hour } = todayDateCache
   const greeting = hour < 12 ? 'Good Morning' : hour < 18 ? 'Good Afternoon' : 'Good Evening'

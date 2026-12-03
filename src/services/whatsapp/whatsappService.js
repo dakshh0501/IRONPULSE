@@ -42,11 +42,6 @@ const PROVIDERS = Object.freeze([
   new TwilioProvider(),
 ])
 
-function activeProvider() {
-  const active = PROVIDERS.find(p => p.active && p.isConfigured())
-  return active || mock // engine always has a runnable provider
-}
-
 let _config = defaultAutomationConfig()
 let _gymId = ''
 let _campaignsCache = []
@@ -195,7 +190,7 @@ export function getCampaigns() {
 }
 
 /** Collate a campaign doc (status-aware next run). */
-export function buildCampaignDoc(input, createdBy = '', gymId = _gymId, id = '') {
+export function buildCampaignDoc(input, _createdBy = '', gymId = _gymId, id = '') {
   const schedule = {
     mode: input.scheduleMode || 'once',
     startAt: input.startAt ? new Date(input.startAt).toISOString() : new Date().toISOString(),

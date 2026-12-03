@@ -14,7 +14,7 @@ import { useMemo, useState, useEffect } from 'react'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { CAMPAIGN_PRESETS } from '../services/whatsapp/campaignTemplates'
-import { AUDIENCE_TYPES, REPEAT_MODES, CAMPAIGN_STATUS } from '../services/whatsapp/campaignEngine'
+import { AUDIENCE_TYPES, REPEAT_MODES } from '../services/whatsapp/campaignEngine'
 import { renderTemplate, todayStr } from '../services/whatsapp/messageTemplates'
 import { maskPhone } from '../services/whatsapp/providers/baseProvider'
 
@@ -61,7 +61,7 @@ export default function CampaignManager() {
   const [cron, setCron] = useState('0 9 * * *')
   const [fireNow, setFireNow] = useState(true)
 
-  const gymName = gymSettings?.name || 'IronForge Gym'
+  const gymName = gymSettings?.name || 'IRONPULSE'
 
   // ── Preset select ──
   const applyPreset = (id) => {

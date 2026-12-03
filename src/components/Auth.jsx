@@ -119,8 +119,6 @@ export default function Auth() {
   const [signupEmail, setSignupEmail] = useState('')
   const [verifyCooldown, setVerifyCooldown] = useState(0)
   const verifyCooldownRef = useRef(null)
-  const [loginBlockedEmail, setLoginBlockedEmail] = useState('')
-  const [verifyDone, setVerifyDone] = useState(false)
 
   // GoTrue recovery callback: token exchanged (recoveryReady) then the
   // user submits the new password. token_hash links need verifyOtp first
@@ -304,12 +302,12 @@ export default function Auth() {
           }
         }
       }
-    } catch (err) {
+    } catch {
       // Error already surfaced via authError
     } finally {
       setLoading(false)
     }
-  }, [mode, signupStep, form, confirmPassword, remember, login, register, sendPasswordReset, setAuthError, newPassword, newPasswordConfirm, updatePassword, finishRecovery, logout])
+  }, [mode, signupStep, form, confirmPassword, remember, login, register, sendPasswordReset, setAuthError, newPassword, newPasswordConfirm, finishRecovery, logout])
 
   // Keep email field synced when switching to login with "Remember me" checked
   const switchToLogin = useCallback(() => {
@@ -319,8 +317,9 @@ export default function Auth() {
     }
   }, [remember])
 
+  const cooldownActive = cooldown > 0
   useEffect(() => {
-    if (cooldown <= 0) return
+    if (!cooldownActive) return
     cooldownRef.current = setInterval(() => {
       setCooldown(prev => {
         if (prev <= 1) {
@@ -331,14 +330,15 @@ export default function Auth() {
       })
     }, 1000)
     return () => clearInterval(cooldownRef.current)
-  }, [cooldown > 0])
+  }, [cooldownActive])
 
   useEffect(() => {
     return () => clearInterval(cooldownRef.current)
   }, [])
 
+  const verifyCooldownActive = verifyCooldown > 0
   useEffect(() => {
-    if (verifyCooldown <= 0) return
+    if (!verifyCooldownActive) return
     verifyCooldownRef.current = setInterval(() => {
       setVerifyCooldown(prev => {
         if (prev <= 1) {
@@ -349,7 +349,7 @@ export default function Auth() {
       })
     }, 1000)
     return () => clearInterval(verifyCooldownRef.current)
-  }, [verifyCooldown > 0])
+  }, [verifyCooldownActive])
 
   useEffect(() => {
     return () => clearInterval(verifyCooldownRef.current)
@@ -489,25 +489,6 @@ export default function Auth() {
     }
   }, [verifyCooldown, loading, currentUser, sendVerificationEmail, setAuthError])
 
-  const handleRefreshStatus = useCallback(async () => {
-    if (!currentUser) return
-    setLoading(true)
-    setAuthError('')
-    try {
-      const verified = await refreshEmailStatus(currentUser)
-      if (verified) {
-        setVerifyDone(true)
-        setTimeout(() => setMode('pending'), 1500)
-      } else {
-        setAuthError('Email not yet verified. Check your inbox.')
-      }
-    } catch {
-      setAuthError('Unable to check verification status.')
-    } finally {
-      setLoading(false)
-    }
-  }, [currentUser, refreshEmailStatus, setAuthError])
-
   const handleRefreshStatusLogin = useCallback(async () => {
     if (!currentUser || loading) return
     setLoading(true)
@@ -532,8 +513,6 @@ export default function Auth() {
     if (signupStep === 2) return form.gymName.trim()
     return true
   }, [signupStep, form, confirmPassword])
-
-  const stepLabels = ['Owner Details', 'Gym Details', 'Review']
 
   return (
     <div className="auth-grid-bg" style={{

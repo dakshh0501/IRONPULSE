@@ -14,7 +14,7 @@ export function validateReferralCodeFormat(code) {
   return typeof code === 'string' && /^IP-[A-Z0-9]{6}$/.test(code)
 }
 
-export async function isReferralCodeUnique(code) {
+export async function isReferralCodeUnique(_code) {
   return true
 }
 
@@ -29,7 +29,7 @@ export async function generateUniqueReferralCode() {
   throw new Error('Failed to generate unique referral code after 20 attempts')
 }
 
-export async function getReferrerByCode(code) {
+export async function getReferrerByCode(_code) {
   return null
 }
 

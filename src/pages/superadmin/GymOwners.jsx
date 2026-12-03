@@ -219,7 +219,7 @@ function SkeletonRow() {
 
 export default function SuperAdminGymOwners() {
   const [searchParams] = useSearchParams(); const parentSearch = searchParams.get('q') || ''
-  const { gyms, subscriptions, members, trainers, payments, approveGymOwner, rejectGymOwner, updateGym, deleteGym, fireNotif } = useApp()
+  const { gyms, subscriptions, members, trainers, payments, approveGymOwner, updateGym, deleteGym, fireNotif } = useApp()
 
   const [drawerGym, setDrawerGym] = useState(null)
   const [drawerTab, setDrawerTab] = useState('overview')
@@ -400,11 +400,11 @@ export default function SuperAdminGymOwners() {
       setLoading(false)
     }
   }
-  const handleEdit = async (gym, field, value) => {
+  const handleEdit = useCallback(async (gym, field, value) => {
     await updateGym(gym.id, { [field]: value })
-  }
+  }, [updateGym])
 
-  const reviewDocument = async (gym, docId, status) => {
+  const reviewDocument = useCallback(async (gym, docId, status) => {
     const merged = {
       ...(gym.documents || {}),
       [docId]: {
@@ -414,7 +414,7 @@ export default function SuperAdminGymOwners() {
       },
     }
     await updateGym(gym.id, { documents: merged })
-  }
+  }, [updateGym])
 
   const DOCUMENT_TYPES = useMemo(() => [
     { id:'gst', label:'GST Certificate', icon:'🧾', desc:'Tax registration certificate' },
@@ -564,7 +564,7 @@ export default function SuperAdminGymOwners() {
         </div>
       </div>
     )
-  }, [DOCUMENT_TYPES, formatDate, fireNotif, reviewDocument])
+  }, [DOCUMENT_TYPES, fireNotif, reviewDocument])
 
   const drawerContent = useMemo(() => {
     if (!drawerGym) return null
@@ -866,7 +866,7 @@ export default function SuperAdminGymOwners() {
         </div>
       </div>
     )
-  }, [drawerGym, drawerTab, getGymSub, getGymPayments, gymMembers, gymTrainers, gymRevenue, monthlyRevenue, setConfirmAction, handleEdit, members])
+  }, [drawerGym, drawerTab, getGymSub, getGymPayments, gymMembers, gymTrainers, gymRevenue, monthlyRevenue, setConfirmAction, handleEdit, members, renderDocuments])
 
   return (
     <div style={{ padding:'24px 28px', maxWidth:1400, margin:'0 auto' }}>

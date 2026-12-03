@@ -87,13 +87,11 @@ const fmt = n => n ? `₹${Number(n).toLocaleString('en-IN')}` : '₹0'
 // ─── Business Insights ───────────────────────────────────────
 function BusinessInsights({ members, payments, trainers, attendance }) {
   const today = useMemo(() => new Date(), [])
-  const todayStr = useMemo(() => formatDate(today), [today])
-  const { active, totalPaid, totalPending, totalInvoiced, renewalRate } = useMemo(() => {
+  const { active, totalPaid, totalInvoiced, renewalRate } = useMemo(() => {
     const a = members.filter(m => m.status === 'Active').length
     const tp = payments.filter(p => hasStatus(p, 'paid')).reduce((s,p) => s + (Number(p.paid||p.amount||0)), 0)
-    const tpn = payments.filter(p => hasStatus(p, 'pending')).reduce((s,p) => s + (Number(p.paid||p.amount||0)), 0)
     const ti = payments.reduce((s,p) => s + (Number(p.amount||0)), 0) || 1
-    return { active: a, totalPaid: tp, totalPending: tpn, totalInvoiced: ti, renewalRate: ti > 0 ? Math.round((tp / ti) * 100) : 0 }
+    return { active: a, totalPaid: tp, totalInvoiced: ti, renewalRate: ti > 0 ? Math.round((tp / ti) * 100) : 0 }
   }, [members, payments])
 
   const monthly = useMemo(() => {
@@ -164,7 +162,6 @@ function BusinessInsights({ members, payments, trainers, attendance }) {
 function DashboardReport({ members, payments, trainers, attendance }) {
   const active    = members.filter(m => m.status === 'Active').length
   const expired   = members.filter(m => m.status === 'Expired').length
-  const trial     = members.filter(m => m.status === 'Trial').length
   const churnRate = members.length > 0 ? ((expired / members.length) * 100).toFixed(1) : '0.0'
   const totalPaid = payments.filter(p => hasStatus(p, 'paid')).reduce((s, p) => s + (Number(p.paid || p.amount || 0)), 0)
   const totalPending = payments.filter(p => hasStatus(p, 'pending')).reduce((s, p) => s + (Number(p.paid || p.amount || 0)), 0)
@@ -750,7 +747,7 @@ const getCutoffDate = (range) => {
 
 // ─── Main Export ─────────────────────────────────────────────
 export default function Reports() {
-  const [searchParams] = useSearchParams(); const _search = searchParams.get('q') || ''
+  useSearchParams()
   const { members, payments, trainers, attendance, gymId } = useApp()
   const { currentUser } = useAuth()
   const [activeTab, setActiveTab] = useState('Dashboard')

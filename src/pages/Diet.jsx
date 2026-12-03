@@ -706,7 +706,7 @@ export default function Diet() {
   const { gymSettings, dietPlans, addDietPlan, updateDietPlan, deleteDietPlan, members, trainers, gymId } = useApp()
   const { effectiveRole, currentUser } = useAuth()
   const isMember = effectiveRole === 'member'
-  const gymName = gymSettings?.name || 'IronForge Gym'
+  const gymName = gymSettings?.name || 'IRONPULSE'
   const [viewPlan, setViewPlan] = useState(null)
   const [editPlan, setEditPlan] = useState(null)
   const [showForm, setShowForm] = useState(false)
@@ -748,7 +748,7 @@ export default function Diet() {
       if (plan.id && dietPlans.find(p => p.id === plan.id)) {
         await updateDietPlan(plan.id, plan)
       } else {
-        const { id, ...rest } = plan
+        const rest = { ...plan }; delete rest.id
         await addDietPlan(rest)
       }
       setShowForm(false)

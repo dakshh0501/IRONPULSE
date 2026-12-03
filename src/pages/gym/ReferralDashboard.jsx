@@ -1,9 +1,8 @@
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo } from 'react'
 import { useApp } from '../../context/AppContext'
-import { useAuth } from '../../context/AuthContext'
-import { getReferralStats, getTopReferrers, buildReferralLink } from '../../services/referralService'
+import { getReferralStats, getTopReferrers } from '../../services/referralService'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, Legend } from 'recharts'
-import { Users, Gift, TrendingUp, Clock, Award, DollarSign, Target, CheckCircle, XCircle } from 'lucide-react'
+import { TrendingUp, Clock, DollarSign, CheckCircle, XCircle } from 'lucide-react'
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 
@@ -21,18 +20,10 @@ function getUserName(uid, members) {
   return uid.length > 12 ? uid.slice(0, 10) + '…' : uid
 }
 
-const STATUS_COLORS = {
-  Pending: '#f59e0b',
-  Qualified: '#00c8b4',
-  Rewarded: '#22c55e',
-  Rejected: '#ef4444',
-}
-
 const PIE_COLORS = ['#22c55e', '#f59e0b', '#00c8b4', '#ef4444']
 
 export default function ReferralDashboard() {
-  const { referrals, referralSettings, members, rewardLedger } = useApp()
-  const { currentUser, effectiveRole } = useAuth()
+  const { referrals, members, rewardLedger } = useApp()
 
   const [statusFilter, setStatusFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')

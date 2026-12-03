@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback } from 'react'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { redeemWalletReward, redeemDiscountCoupon } from '../services/referralService'
-import { Gift, Wallet, Clock, CheckCircle, XCircle, TrendingUp, Award, Sparkles } from 'lucide-react'
+import { Gift, Wallet, Clock, CheckCircle, XCircle, Award, Sparkles } from 'lucide-react'
 
 const REWARD_STATUS_COLORS = {
   available: 'badge-green',
@@ -69,7 +69,7 @@ function RewardCard({ reward, type, onRedeem, redeeming }) {
 
 export default function MyRewards() {
   const { rewardLedger, discountCoupons } = useApp()
-  const { currentUser } = useAuth()
+  useAuth()
   const [redeeming, setRedeeming] = useState(null)
   const [error, setError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')

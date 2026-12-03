@@ -117,7 +117,7 @@ export default function Header({ search, setSearch, setMobileOpen }) {
   }, [])
 
   const role = effectiveRole || userProfile?.role
-  const gymName = gymSettings?.name || 'IronForge Gym'
+  const gymName = gymSettings?.name || 'IRONPULSE'
 
   const breadcrumbInfo = PAGE_BREADCRUMBS[location.pathname] || { primary: PAGE_TITLES[location.pathname] || 'Dashboard', secondary: '' }
 

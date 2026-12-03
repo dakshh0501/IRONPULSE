@@ -364,7 +364,7 @@ export async function hasPendingReferral(referredUid) {
 let processingInFlight = false
 
 export function clearPendingReferralStorage() {
-  try { localStorage.removeItem(PENDING_REFERRAL_KEY) } catch (e) { /* non-blocking */ }
+  try { localStorage.removeItem(PENDING_REFERRAL_KEY) } catch { /* non-blocking */ }
 }
 
 // Directory entry each code owner maintains for their own code.
@@ -455,7 +455,7 @@ export function getShareMessageTemplate(settings) {
 
 // ── REFERRAL AUDIT LOG ───────────────────────────
 
-export async function logReferralAudit({ action, performedBy, targetUid, referralId, metadata }) {
+export async function logReferralAudit({ action, performedBy, targetUid }) {
   refDevLog('audit', { collection: 'referralAuditLogs', action, performedBy, targetUid })
   // DOCUMENTED_EXCEPTION: referral_audit_logs has select-only RLS; audit
   // trail is Firebase-only in supabase mode (see FIREBASE_WRITE_PATH_AUDIT.md).

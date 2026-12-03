@@ -192,7 +192,7 @@ const RESOLVERS = {
     const label = ctx.role === 'member' ? 'You have' : 'Total'
     return { text: `${label} ${total} attendance record${total === 1 ? '' : 's'} on file.` }
   },
-  payment_status(data, ctx) {
+  payment_status(data, _ctx) {
     const me = memberOf(data)
     if (!me) return null
     const totalPaid = num(me.amountPaid)
@@ -203,7 +203,7 @@ const RESOLVERS = {
     if (st === 'Partial') return { text: `Your payment is partial: ${fmtINR(totalPaid)} paid, ${fmtINR(balance)} balance remaining.` }
     return { text: `Your payment is pending — ${fmtINR(balance)} balance on your ${me.plan || 'current'} plan.` }
   },
-  next_due(data, ctx) {
+  next_due(data, _ctx) {
     const me = memberOf(data)
     if (!me) return null
     const balance = num(me.balanceDue) || Math.max(0, num(me.planPrice) - num(me.amountPaid))
@@ -220,7 +220,7 @@ const RESOLVERS = {
     if (list.length === 0) return { text: ctx.role === 'member' ? 'No diet plans are assigned to you yet.' : 'No diet plans are available.' }
     return { text: `You have ${list.length} diet plan${list.length === 1 ? '' : 's'}: ${list.slice(0, 4).map(p => p.name || 'Untitled').join(', ')}${list.length > 4 ? ` +${list.length - 4} more` : ''}.` }
   },
-  my_progress(data, ctx) {
+  my_progress(data, _ctx) {
     const logs = data.progressLogs
     if (logs.length === 0) return { text: 'No progress entries logged yet — head to Progress to add your first entry.' }
     const latest = logs[logs.length - 1] || logs[0]
@@ -230,7 +230,7 @@ const RESOLVERS = {
     if (num(latest.bmi)) parts.push(`BMI ${latest.bmi}`)
     return { text: `You have ${logs.length} progress entr${logs.length === 1 ? 'y' : 'ies'}. Latest: ${parts.length ? parts.join(', ') : `logged on ${fmtDate(latest.createdAt)}`}.` }
   },
-  analyze_progress(data, ctx) {
+  analyze_progress(data, _ctx) {
     const me = memberOf(data)
     const logs = Array.isArray(data.progressLogs) ? data.progressLogs.slice(-4) : []
     if (logs.length === 0 && !num(me?.weight) && !num(me?.bodyFat) && !me?.goal) {
@@ -246,13 +246,13 @@ const RESOLVERS = {
   },
 
   // ── TRAINER ──────────────────────────────────────────────
-  assigned_members(data, ctx) {
+  assigned_members(data, _ctx) {
     const list = data.members
     if (list.length === 0) return { text: 'You have no assigned members right now.' }
     const names = list.slice(0, 5).map(nameOf).join(', ')
     return { text: `You have ${list.length} assigned member${list.length === 1 ? '' : 's'}${list.length <= 5 ? ` (${names}).` : ` — ${names} and more.`}` }
   },
-  pending_checkins(data, ctx) {
+  pending_checkins(data, _ctx) {
     const members = data.members
     const todayIds = new Set(data.attendance.filter(a => isToday(a.date)).map(a => a.memberId))
     const pending = members.filter(m => !todayIds.has(m.authUid || m.id))
@@ -260,33 +260,33 @@ const RESOLVERS = {
     const names = pending.slice(0, 5).map(nameOf).join(', ')
     return { text: `${pending.length} client${pending.length === 1 ? '' : 's'} haven't checked in today yet — ${names}${pending.length > 5 ? ` and ${pending.length - 5} more` : ''}.` }
   },
-  expiring_members(data, ctx) {
+  expiring_members(data, _ctx) {
     const list = expiringSoon(data.members)
     const summary = summarizeExpiring(list)
     if (!summary) return { text: 'No memberships are expiring within the next 7 days.' }
     return { text: summary }
   },
-  trainer_workouts(data, ctx) {
+  trainer_workouts(data, _ctx) {
     const list = data.workoutPlans
     if (list.length === 0) return { text: 'No workout plans are available right now.' }
     return { text: `${list.length} workout plan${list.length === 1 ? '' : 's'} on file: ${list.slice(0, 4).map(p => p.name || 'Untitled').join(', ')}${list.length > 4 ? ` +${list.length - 4} more` : ''}.` }
   },
-  trainer_diet(data, ctx) {
+  trainer_diet(data, _ctx) {
     const list = data.dietPlans
     if (list.length === 0) return { text: 'No diet plans are available right now.' }
     return { text: `${list.length} diet plan${list.length === 1 ? '' : 's'} on file: ${list.slice(0, 4).map(p => p.name || 'Untitled').join(', ')}${list.length > 4 ? ` +${list.length - 4} more` : ''}.` }
   },
 
   // ── GYM ADMIN ───────────────────────────────────────────
-  members_count(data, ctx) { return { text: `You currently have ${data.members.length} member${data.members.length === 1 ? '' : 's'}.` } },
-  trainers_count(data, ctx) { return { text: `${data.trainers.length} trainer${data.trainers.length === 1 ? '' : 's'} on staff.` } },
-  revenue_today(data, ctx) {
+  members_count(data, _ctx) { return { text: `You currently have ${data.members.length} member${data.members.length === 1 ? '' : 's'}.` } },
+  trainers_count(data, _ctx) { return { text: `${data.trainers.length} trainer${data.trainers.length === 1 ? '' : 's'} on staff.` } },
+  revenue_today(data, _ctx) {
     const todayPayments = data.payments.filter(p => isToday(p.date || p.paidOn) && String(p.status).toLowerCase() === 'paid')
     if (todayPayments.length === 0) return { text: 'No payments collected today yet.' }
     const total = todayPayments.reduce((s, p) => s + num(p.paid || p.amount), 0)
     return { text: `${fmtINR(total)} collected today across ${todayPayments.length} payment${todayPayments.length === 1 ? '' : 's'}.` }
   },
-  monthly_revenue(data, ctx) {
+  monthly_revenue(data, _ctx) {
     const now = new Date()
     const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
     const monthPayments = data.payments.filter(p =>
@@ -297,7 +297,7 @@ const RESOLVERS = {
     const total = monthPayments.reduce((s, p) => s + num(p.paid || p.amount), 0)
     return { text: `${fmtINR(total)} collected in ${now.toLocaleString('en-IN', { month: 'long' })} across ${monthPayments.length} payment${monthPayments.length === 1 ? '' : 's'}.` }
   },
-  pending_payments(data, ctx) {
+  pending_payments(data, _ctx) {
     const pending = data.payments.filter(p => {
       const st = String(p.status || '').toLowerCase()
       const due = num(p.amount) - num(p.paid)
@@ -307,7 +307,7 @@ const RESOLVERS = {
     const total = pending.reduce((s, p) => s + (num(p.amount) - num(p.paid)), 0)
     return { text: `${pending.length} invoice${pending.length === 1 ? '' : 's'} outstanding totaling ${fmtINR(total)}.` }
   },
-  recent_notifications(data, ctx) {
+  recent_notifications(data, _ctx) {
     const list = [...data.notifications]
       .sort((a, b) => (b.createdAt?.seconds || new Date(b.createdAt).getTime()) - (a.createdAt?.seconds || new Date(a.createdAt).getTime()))
       .slice(0, 3)
@@ -316,44 +316,44 @@ const RESOLVERS = {
   },
 
   // ── SUPER ADMIN ─────────────────────────────────────────
-  total_gyms(data, ctx) { return { text: `${data.gyms.length} gym${data.gyms.length === 1 ? '' : 's'} registered on the platform.` } },
-  active_gyms(data, ctx) {
+  total_gyms(data, _ctx) { return { text: `${data.gyms.length} gym${data.gyms.length === 1 ? '' : 's'} registered on the platform.` } },
+  active_gyms(data, _ctx) {
     const active = data.gyms.filter(g => g.status === 'active' || (g.approvalStatus === 'approved' && g.status !== 'suspended'))
     return { text: `${active.length} of ${data.gyms.length} gyms are active right now.` }
   },
-  pending_approvals(data, ctx) {
+  pending_approvals(data, _ctx) {
     const pending = data.gyms.filter(g => g.approvalStatus === 'pending')
     if (pending.length === 0) return { text: 'No gyms are awaiting approval.' }
     return { text: `${pending.length} gym${pending.length === 1 ? '' : 's'} awaiting approval.` }
   },
-  platform_revenue(data, ctx) {
+  platform_revenue(data, _ctx) {
     const collected = data.payments.filter(p => String(p.status).toLowerCase() === 'paid').reduce((s, p) => s + num(p.paid || p.amount), 0)
     const subRevenue = data.subscriptions.filter(s => ['active', 'trial'].includes(String(s.status).toLowerCase())).reduce((s, sub) => s + num(sub.amount), 0)
     return { text: `${fmtINR(collected)} collected from member payments across gyms, plus ${fmtINR(subRevenue)} in active gym subscription revenue.` }
   },
-  active_subscriptions(data, ctx) {
+  active_subscriptions(data, _ctx) {
     const list = data.subscriptions.filter(s => ['active', 'trial'].includes(String(s.status).toLowerCase()))
     return { text: `${list.length} active gym subscription${list.length === 1 ? '' : 's'} on the platform.` }
   },
-  total_users(data, ctx) {
+  total_users(data, _ctx) {
     const m = data.members.length
     const t = data.trainers.length
     const gymOwners = data.gyms.length
     return { text: `${m} member${m === 1 ? '' : 's'}, ${t} trainer${t === 1 ? '' : 's'} and ${gymOwners} gym owner${gymOwners === 1 ? '' : 's'} — a total of ${m + t + gymOwners} accounts across the platform.` }
   },
-  mrr(data, ctx) {
+  mrr(data, _ctx) {
     const factor = { monthly: 1, quarterly: 3, yearly: 12, annual: 12, half_yearly: 6, '6month': 6, lifetime: 120, trial: 1 }
     const active = data.subscriptions.filter(s => ['active', 'trial'].includes(String(s.status).toLowerCase()))
     const mrr = active.reduce((s, sub) => s + num(sub.amount) / (factor[String(sub.planType || 'monthly').toLowerCase()] || 1), 0)
     return { text: `MRR is ${fmtINR(Math.round(mrr))} per month across ${active.length} active gym subscription${active.length === 1 ? '' : 's'}.` }
   },
-  arr(data, ctx) {
+  arr(data, _ctx) {
     const factor = { monthly: 1, quarterly: 3, yearly: 12, annual: 12, half_yearly: 6, '6month': 6, lifetime: 120, trial: 1 }
     const active = data.subscriptions.filter(s => ['active', 'trial'].includes(String(s.status).toLowerCase()))
     const mrr = active.reduce((s, sub) => s + num(sub.amount) / (factor[String(sub.planType || 'monthly').toLowerCase()] || 1), 0)
     return { text: `ARR is approximately ${fmtINR(Math.round(mrr * 12))} per year (MRR ${fmtINR(Math.round(mrr))} × 12).` }
   },
-  campaigns(data, ctx) {
+  campaigns(data, _ctx) {
     const list = Array.isArray(data.whatsappCampaigns) ? data.whatsappCampaigns : []
     if (list.length === 0) return { text: 'No WhatsApp campaigns have been created yet. Try the Campaign Manager.' }
     const byStatus = {}
@@ -378,8 +378,7 @@ const RESOLVERS = {
   payments(data, ctx) { return RESOLVERS.pending_payments(data, ctx) },
   revenue(data, ctx) { return RESOLVERS.revenue_today(data, ctx) },
   attendance(data, ctx) { return RESOLVERS.attendance_today(data, ctx) },
-  reports(data, ctx) {
-    const me = memberOf(data)
+  reports(_data, ctx) {
     return { text: `The Reports page has Overview, Revenue, Members, Attendance, Workouts and CSV/PDF export.${ctx.role === 'member' ? ' Your membership summary lives on the Members side of the app.' : ''}` }
   },
   subscription(data, ctx) {
@@ -394,10 +393,10 @@ const RESOLVERS = {
     if (ctx.role === 'super_admin') return RESOLVERS.active_subscriptions(data, ctx)
     return { text: 'Your subscription details are on the My Subscription page.' }
   },
-  settings(data, ctx) {
+  settings(_data, _ctx) {
     return { text: 'The Settings page covers gym details, appearance, notifications, staff, devices and more.' }
   },
-  support(data, ctx) {
+  support(_data, ctx) {
     return { text: ctx.role === 'member' || ctx.role === 'trainer'
       ? 'Support tickets are handled by your gym — ask the front desk or check the Support page if available.'
       : 'Your open tickets and requests are on the Support & Tickets page.' }
@@ -413,7 +412,7 @@ const RESOLVERS = {
 
 const CONTEXT_SCOPES = {
   // "Analyze my progress" — body metrics + goal only.
-  analyze_progress(data, ctx) {
+  analyze_progress(data, _ctx) {
     const me = memberOf(data)
     const out = {}
     if (num(me?.weight)) out.weight = num(me.weight)
@@ -524,7 +523,7 @@ function buildFollowUps(intent, role) {
    NAVIGATION RESOLVER — maps to React Router paths (no reload)
    ══════════════════════════════════════════════════════════ */
 
-function resolveNavigation(nav, role) {
+function resolveNavigation(nav, _role) {
   if (nav.unavailable) {
     return {
       text: `The ${nav.label} page isn't available for your role — I can find the answer you need here instead.`,
@@ -661,7 +660,7 @@ export async function sendMessage(message, context = {}, handlers = {}) {
         text = "I couldn't find that information. Try rephrasing — for example: 'Open payments' or 'How many members?'"
       }
     }
-  } catch (err) {
+  } catch {
     text = GROQ_GRACEFUL_FALLBACK
   }
 

@@ -391,9 +391,9 @@ export function AuthProvider({ children }) {
     // The durable copy lives on users/{uid}.referredBy (written by signUp);
     // processing clears this park so it never lingers across accounts.
     if (referredBy) {
-      try { localStorage.setItem(PENDING_REFERRAL_KEY, referredBy) } catch (_) { /* ignore storage error */ }
+      try { localStorage.setItem(PENDING_REFERRAL_KEY, referredBy) } catch { /* ignore storage error */ }
     } else {
-      try { localStorage.removeItem(PENDING_REFERRAL_KEY) } catch (_) { /* ignore storage error */ }
+      try { localStorage.removeItem(PENDING_REFERRAL_KEY) } catch { /* ignore storage error */ }
     }
 
     signingUpRef.current = true

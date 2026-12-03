@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
 import {
@@ -170,7 +170,7 @@ export default function ReferralManagement() {
     }
     setSaving(false)
     setTimeout(() => { setSaveMsg(''); setSaveMsgType('') }, 4000)
-  }, [settingsForm])
+  }, [settingsForm, currentUser])
 
   const handleReject = useCallback(async (referralId) => {
     setRejecting(referralId)

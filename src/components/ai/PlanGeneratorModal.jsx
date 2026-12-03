@@ -9,14 +9,13 @@
 //      member: "Save as draft" (personal draft, cannot overwrite)
 // ─────────────────────────────────────────────────────────────
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import {
   generateWorkoutPlan,
   generateDietPlan,
   regenerateWorkoutDay,
   regenerateWorkoutExercise,
   regenerateDietMeal,
-  macrosForGoal,
   WORKOUT_GOALS,
   DIET_GOALS,
   LEVELS,
@@ -27,7 +26,7 @@ const WORKOUT_DURATIONS = ['30 min', '45 min', '60 min', '75 min', '90 min']
 const MEAL_COUNTS = [3, 4, 5, 6]
 const CUISINES = ['Vegetarian', 'Non-Vegetarian', 'Eggetarian', 'Vegan', 'Any']
 
-export default function PlanGeneratorModal({ type, isMember, gymId, onClose, onOpenEditor, onSaveDraft }) {
+export default function PlanGeneratorModal({ type, gymId, onClose, onOpenEditor, onSaveDraft }) {
   const [form, setForm] = useState(() => type === 'diet'
     ? { goal: 'Muscle Gain', calories: 2200, meals: 4, cuisine: 'Vegetarian', restrictions: '' }
     : { goal: 'Muscle Gain', level: 'Beginner', days: 3, duration: '45 min', focus: '' })
@@ -51,8 +50,6 @@ export default function PlanGeneratorModal({ type, isMember, gymId, onClose, onO
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
   }, [onClose])
-
-  const macros = useMemo(() => macrosForGoal(form.goal, form.calories), [form.goal, form.calories])
 
   const set = (key, val) => {
     setForm(f => ({ ...f, [key]: val }))
@@ -102,7 +99,7 @@ export default function PlanGeneratorModal({ type, isMember, gymId, onClose, onO
     try {
       const list = await loadTemplates(type, gymId)
       setTemplates(list || [])
-    } catch (e) {
+    } catch {
       setTmplMsg('Could not load templates')
     } finally {
       setTemplateBusy(false)
@@ -126,7 +123,7 @@ export default function PlanGeneratorModal({ type, isMember, gymId, onClose, onO
       setTmplMsg(`Saved template "${templateName.trim()}"`)
       setTemplateName('')
       if (templates) toggleTemplates()
-    } catch (e) {
+    } catch {
       setTmplMsg('Template failed to save')
     } finally {
       setSavingTemplate(false)
@@ -150,7 +147,6 @@ export default function PlanGeneratorModal({ type, isMember, gymId, onClose, onO
     setSavingDraft(false)
   }
 
-  const canGen = type === 'diet' || (form.goal && form.level && form.days)
   const isStaff = !onSaveDraft
 
   return (

@@ -15,7 +15,7 @@
 // queue worker is driven by promise completion + retry timers.
 // ─────────────────────────────────────────────────────────────
 
-import { renderTemplate, validateTemplate, todayStr, defaultAutomationConfig, RULE_DEFS, formatDate, normalizeSingleBraces } from './messageTemplates'
+import { renderTemplate, todayStr, defaultAutomationConfig, formatDate, normalizeSingleBraces } from './messageTemplates'
 
 export const QUEUE_STATUS = Object.freeze({
   QUEUED: 'Queued',

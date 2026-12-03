@@ -149,7 +149,6 @@ export default function PlatformRevenue() {
                   const dateStr = p.paidOn || p.date || p.due
                   const formatted = dateStr ? new Date(dateStr).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—'
                   const status = p.status || 'Completed'
-                  const statusColor = status === 'Completed' || status === 'paid' || status === 'success' ? 'var(--green)' : status === 'Pending' || status === 'pending' ? 'var(--amber)' : 'var(--red)'
                   return (
                     <tr key={i}>
                       <td style={{ fontSize:12, fontWeight:600 }}>{p.gymName}</td>

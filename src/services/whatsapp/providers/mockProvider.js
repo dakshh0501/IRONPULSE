@@ -54,7 +54,7 @@ export class MockProvider extends BaseProvider {
     return this._forced
   }
 
-  async send({ phone, body, meta = {} }) {
+  async send({ phone, body }) {
     if (!body || typeof body !== 'string') return { ok: false, error: 'Empty message body' }
     const normalized = normalizePhone(phone)
     if (!normalized) return { ok: false, error: 'MOCK_INVALID_PHONE' }

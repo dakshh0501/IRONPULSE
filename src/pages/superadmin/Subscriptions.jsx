@@ -862,7 +862,7 @@ export default function SuperAdminSubscriptions() {
                     <p style={{ fontSize: 12, color: 'var(--text-dim)', margin: 0 }}>{hasFilters ? 'Try adjusting your filters' : 'No gym subscriptions exist yet'}</p>
                   </td>
                 </tr>
-              ) : paginated.map((s, i) => {
+              ) : paginated.map((s) => {
                 const gym = gyms.find(g => g.id === s.gymId || g.gymId === s.gymId)
                 const endDate = s.endDate?.seconds ? new Date(s.endDate.seconds * 1000) : s.endDate ? new Date(s.endDate) : null
                 const daysRemaining = endDate ? Math.ceil((endDate.getTime() - now) / 86400000) : null

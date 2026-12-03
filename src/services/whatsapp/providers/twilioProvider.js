@@ -25,7 +25,7 @@ export class TwilioProvider extends BaseProvider {
     return false
   }
 
-  async send({ phone, body }) {
+  async send({ phone }) {
     if (!this.isConfigured()) {
       return { ok: false, error: 'TWILIO_NOT_CONFIGURED', code: '503' }
     }

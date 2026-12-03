@@ -15,7 +15,7 @@ const STATUS_BADGE = Object.freeze({
   Suspended: 'badge badge-teal',
 })
 
-export default function MemberDrawer({ member, onClose, onEdit, onCheckIn, onRenew, isAdmin, isTrainer, attendance, payments, progressLogs, dietPlans, workoutPlans, plans, trainers }) {
+export default function MemberDrawer({ member, onClose, onEdit, onCheckIn, onRenew, isAdmin, isTrainer, attendance, payments, progressLogs, dietPlans, workoutPlans }) {
   const [tab, setTab] = useState('profile')
 
   useEffect(() => {

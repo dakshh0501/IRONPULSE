@@ -1,5 +1,5 @@
 # IRONPULSE — robots.txt
-# Production: https://ironpulse.app
+# Production: https://ironpulse-liart.vercel.app
 
 User-agent: *
 Allow: /
@@ -45,6 +45,6 @@ Disallow: /verify-email
 Disallow: /rejected
 Disallow: /api/
 
-Sitemap: https://ironpulse.app/sitemap.xml
+Sitemap: https://ironpulse-liart.vercel.app/sitemap.xml
 
 # Crawl-delay: 1

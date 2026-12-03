@@ -1,6 +1,6 @@
 // src/utils/seo.js — IRONPULSE SEO & Metadata Configuration
 
-const SITE_URL = 'https://ironpulse.app'
+const SITE_URL = import.meta.env.VITE_APP_URL || 'https://ironpulse-liart.vercel.app'
 const SITE_NAME = 'IRONPULSE'
 const DEFAULT_DESC = 'IRONPULSE is a modern gym management platform — member management, trainer tools, attendance tracking, payment processing, diet & workout plans, and analytics for fitness businesses.'
 const DEFAULT_OG_IMAGE = '/icons/icon-512.png'

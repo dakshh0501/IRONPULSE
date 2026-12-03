@@ -159,7 +159,7 @@ export async function deleteNotification(notifId) {
   return supabaseDeleteNotification(notifId)
 }
 
-export async function deleteAllNotifications(userId, gymId) {
+export async function deleteAllNotifications(userId, _gymId) {
   return supabaseDeleteAllNotifications(userId)
 }
 

@@ -262,7 +262,6 @@ export function AppProvider({ children }) {
       const gymData = gyms.find(g => g.id === gymId) || null
       if (!gymData) throw new Error('Gym not found')
       const ownerUid = gymData.ownerUid
-      let userRoleWasUpdated = false
 
       await updateGym(gymId, {
         approvalStatus: 'approved',

@@ -19,7 +19,7 @@ import { resolveCheckoutPlan } from '../constants/plans'
 export default function Checkout() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { subscriptions, gyms, gymId, initiatePayment } = useApp()
+  const { subscriptions, gyms, initiatePayment } = useApp()
   const { currentUser, userProfile } = useAuth()
 
   const subId = searchParams.get('subId')

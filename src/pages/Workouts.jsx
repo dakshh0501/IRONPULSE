@@ -885,7 +885,7 @@ export default function Workouts() {
   const { workoutPlans: workouts, addWorkoutPlan, updateWorkoutPlan, deleteWorkoutPlan, members, trainers, gymSettings, gymId } = useApp()
   const { effectiveRole, currentUser } = useAuth()
   const isMember = effectiveRole === 'member'
-  const gymName = gymSettings?.name || 'IronForge Gym'
+  const gymName = gymSettings?.name || 'IRONPULSE'
 
   const [goalFilter, setGoalFilter] = useState('All')
   const [viewPlan,   setViewPlan]   = useState(null)

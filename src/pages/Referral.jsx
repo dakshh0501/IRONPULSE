@@ -18,20 +18,15 @@ function ReferralTimeline({ status }) {
       {STATUS_STEPS.map((step, i) => {
         const isCompleted = !isRejected && i < currentIdx
         const isActive = !isRejected && i === currentIdx
-        const isFuture = !isRejected && i > currentIdx
-        let circleColor, lineColor
+        let circleColor
         if (isRejected) {
           circleColor = 'var(--red)'
-          lineColor = 'rgba(239,68,68,0.2)'
         } else if (isCompleted) {
           circleColor = 'var(--green)'
-          lineColor = 'var(--green)'
         } else if (isActive) {
           circleColor = 'var(--orange)'
-          lineColor = 'rgba(232,66,10,0.15)'
         } else {
           circleColor = 'var(--border)'
-          lineColor = 'var(--border)'
         }
         return (
           <div key={step} style={{ display: 'flex', alignItems: 'center' }}>

@@ -332,7 +332,6 @@ export function computePlatformHealth(data = {}) {
     const d = diffDays(g?.createdAt || g?.created)
     return d !== null && d <= 30
   }).length
-  const pending = gyms.filter(g => String(g?.approvalStatus) === 'pending').length
 
   const activeSubs = subscriptions.filter(s => ['active', 'trial'].includes(String(s?.status || '').toLowerCase()))
   const activeAmount = activeSubs.reduce((s, sub) => s + numO(sub?.amount), 0)
@@ -981,7 +980,7 @@ export function buildAggregateMetrics(request, data = {}) {
    DETERMINISTIC ANSWERS (plain text, no LLM needed)
    ══════════════════════════════════════════════════════════ */
 
-function buildMemberAnswer(m, request) {
+function buildMemberAnswer(m, _request) {
   if (!m) return "I couldn't find your member profile yet."
   const lines = [`Here's where you stand, ${String(m.name || m.memberName || 'there').split(' ')[0]} —`, '']
   if (Object.prototype.hasOwnProperty.call(m, 'expiryDays')) {
@@ -1002,7 +1001,7 @@ function buildMemberAnswer(m, request) {
   return lines.join('\n')
 }
 
-function buildTrainerAnswer(m, request) {
+function buildTrainerAnswer(m, _request) {
   if (m === undefined || m === null) return "I couldn't find your client list yet."
   const lines = [
     `Your caseload: ${m.clients} client(s).`,
@@ -1016,7 +1015,7 @@ function buildTrainerAnswer(m, request) {
   return lines.join('\n')
 }
 
-function buildGymAnswer(m, request) {
+function buildGymAnswer(m, _request) {
   if (!m) return "I couldn't find gym data yet."
   const lines = [
     'Here is the gym picture —',
@@ -1039,7 +1038,7 @@ function buildGymRecommendation(m) {
   return `Suggested focus: ${tips.join(' and ')}.`
 }
 
-function buildPlatformAnswer(m, request) {
+function buildPlatformAnswer(m, _request) {
   if (!m) return 'No platform data yet.'
   return [
     `Platform overview —`,

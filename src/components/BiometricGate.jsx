@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { getBiometricIcon, getBiometricLabel } from '../services/biometricService'
 
@@ -9,14 +9,7 @@ export default function BiometricGate() {
   const [usePassword, setUsePassword] = useState(false)
   const attemptedRef = useRef(false)
 
-  useEffect(() => {
-    if (!attemptedRef.current && !usePassword) {
-      attemptedRef.current = true
-      handleVerify()
-    }
-  }, [])
-
-  async function handleVerify() {
+  const handleVerify = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
@@ -33,7 +26,14 @@ export default function BiometricGate() {
       }
       setLoading(false)
     }
-  }
+  }, [verifyBiometricGate])
+
+  useEffect(() => {
+    if (!attemptedRef.current && !usePassword) {
+      attemptedRef.current = true
+      Promise.resolve().then(() => handleVerify())
+    }
+  }, [handleVerify, usePassword])
 
   if (usePassword) {
     return null

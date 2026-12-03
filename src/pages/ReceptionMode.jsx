@@ -287,10 +287,10 @@ function ManualModal({ members, checkedInIds, onCheckIn, onClose }) {
 export default function ReceptionMode() {
   const { attendance, members, gymSettings, gymId } = useApp()
   const { effectiveRole } = useAuth()
-  const gymName = gymSettings?.name || 'IronForge Gym'
+  const gymName = gymSettings?.name || 'IRONPULSE'
 
-  const safeAttendance = attendance || []
-  const safeMembers    = members    || []
+  const safeAttendance = useMemo(() => attendance || [], [attendance])
+  const safeMembers    = useMemo(() => members || [], [members])
 
   const [feedback,    setFeedback]    = useState(null)
   const [showManual,  setShowManual]  = useState(false)
@@ -379,7 +379,7 @@ export default function ReceptionMode() {
     setLastUid(uid)
     setTimeout(() => setLastUid(null), 4000)
     pushFeedback(FB_SUCCESS, member, { time })
-  }, [checkedInIds, pushFeedback, todayStr])
+  }, [checkedInIds, pushFeedback, todayStr, gymId])
 
   const handleScanSuccess = useCallback((rawText) => {
     const scannedId = String(rawText).trim()

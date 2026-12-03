@@ -1,9 +1,8 @@
 import { useState, useMemo } from 'react'
 import { useApp } from '../../context/AppContext'
-import { useAuth } from '../../context/AuthContext'
 import { getReferralStats } from '../../services/referralService'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, AreaChart, Area } from 'recharts'
-import { Copy, Users, Gift, TrendingUp, Clock, Award, DollarSign, Target, CheckCircle, XCircle } from 'lucide-react'
+import { Users, Gift, Clock, Award, DollarSign, Target, CheckCircle, XCircle } from 'lucide-react'
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 
@@ -27,8 +26,7 @@ const STATUS_COLORS = {
 }
 
 export default function ReferralAnalytics() {
-  const { referrals, referralSettings } = useApp()
-  const { userProfile } = useAuth()
+  const { referrals } = useApp()
 
   const [searchText, setSearchText] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')

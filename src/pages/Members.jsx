@@ -91,7 +91,7 @@ export default function Members() {
       if (sortBy === 'expiry') return (a.expiry||'').localeCompare(b.expiry||'')
       return 0
     })
-  }, [normalizedMembers, filter, searchText, effectiveRole, currentTrainer, trainers, sortBy, expiringSoonIds])
+  }, [normalizedMembers, filter, searchText, effectiveRole, currentTrainer, sortBy, expiringSoonIds])
 
   const totalPages = Math.ceil(filtered.length / pageSize)
   const pagedMembers = filtered.slice((page - 1) * pageSize, page * pageSize)
@@ -114,7 +114,7 @@ export default function Members() {
     expired: normalizedMembers.filter(m => m.status === 'Expired').length,
     trial: normalizedMembers.filter(m => m.status === 'Trial').length,
     newThisMonth: normalizedMembers.filter(m => { if (!m.join) return false; const jd = new Date(m.join); const now = new Date(); return jd.getMonth() === now.getMonth() && jd.getFullYear() === now.getFullYear() }).length,
-  }), [normalizedMembers])
+  }), [normalizedMembers, members.length])
 
   const handleExportCSV = useCallback(() => {
     const headers = ['Name','Email','Phone','Plan','Goal','Trainer','Status','Joined','Expiry','Check-ins']
@@ -125,7 +125,7 @@ export default function Members() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a'); a.href = url; a.download = 'members.csv'; a.click()
     URL.revokeObjectURL(url)
-  }, [members])
+  }, [members, isTrainer, currentTrainer])
 
   const handleBulkDelete = useCallback(async () => {
     if (selectedIds.size === 0) return

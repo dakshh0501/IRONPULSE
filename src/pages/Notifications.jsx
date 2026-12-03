@@ -122,7 +122,6 @@ function getTimeGroup(createdAt) {
   if (!createdAt) return 'Earlier'
   const ts = createdAt?.seconds ? new Date(createdAt.seconds * 1000) : new Date(createdAt)
   const now = new Date()
-  const diff = now.getTime() - ts.getTime()
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
   const yesterday = today - 86400000
   const weekAgo = today - 7 * 86400000

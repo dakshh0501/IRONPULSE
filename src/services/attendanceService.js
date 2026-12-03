@@ -103,16 +103,6 @@ async function getSupabaseClient() {
   return _supabaseClient
 }
 
-async function detUuid(str) {
-  const data = new TextEncoder().encode('IRONPULSE:' + str)
-  const digest = await crypto.subtle.digest('SHA-256', data)
-  const bytes = new Uint8Array(digest)
-  bytes[6] = (bytes[6] & 0x0f) | 0x50
-  bytes[8] = (bytes[8] & 0x3f) | 0x80
-  const hex = Array.from(bytes.slice(0, 16), b => b.toString(16).padStart(2, '0')).join('')
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`
-}
-
 function mapSupabaseError(err, fallbackMsg) {
   const msg = (err && (err.message || err.details || err.hint)) || String(err || fallbackMsg || 'Supabase error')
   const codeStr = msg + ' ' + (err && err.code ? String(err.code) : '')

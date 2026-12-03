@@ -105,7 +105,6 @@ export function normalizeSingleBraces(body) {
  * @returns {{ unknown: string[], missing: string[] }} — never throws
  */
 export function validateTemplate(body, vars = {}) {
-  const found = new Set(['templateName'])
   const tokens = typeof body === 'string' ? (body.match(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g) || []) : []
   const names = tokens.map(t => t.replace(/[{}]/g, '').trim())
   const unknown = names.filter(n => !TEMPLATE_VARS.includes(n))
