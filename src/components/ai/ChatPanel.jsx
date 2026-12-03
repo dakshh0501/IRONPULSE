@@ -74,11 +74,12 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
   // ── Active conversation + messages ─────────────────────────
   const [activeConvId, setActiveConvId] = useState(null)
   const [dbMessages, setDbMessages] = useState([])
-  const [optimisticTick, setOptimisticTick] = useState(0)
+  const [optimisticItems, setOptimisticItems] = useState([])
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [streamingText, setStreamingText] = useState('')
   const [isStreaming, setIsStreaming] = useState(false)
   const [isTyping, setIsTyping] = useState(false)
+  const [isSending, setIsSending] = useState(false)
   const [sendError, setSendError] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -92,7 +93,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
   const sendingRef = useRef(false)
   const abortRef = useRef(null)
   const confirmRef = useRef(null)
-  const optimisticRef = useRef(new Map())
+  const noticeTimerRef = useRef(null)
   const cursorRef = useRef(null)
   const listLoadedRef = useRef(false)
   const resumeTriedRef = useRef(false)
@@ -134,7 +135,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
   // ── Conversation list listener (ONE, limit 30, always on) ──
   useEffect(() => {
     if (!userId) return
-    setConvsLoading(true)
+    queueMicrotask(() => setConvsLoading(true))
     const unsub = subscribeToConversations(
       userId,
       (items) => {
@@ -156,7 +157,9 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
 
   // ── Resume the last conversation the first time the panel opens ──
   const activeConvIdRef = useRef(null)
-  activeConvIdRef.current = activeConvId
+  useEffect(() => {
+    activeConvIdRef.current = activeConvId
+  }, [activeConvId])
   useEffect(() => {
     if (!open || !userId || !listLoadedRef.current || resumeTriedRef.current) return
     if (activeConvIdRef.current) { resumeTriedRef.current = true; return }
@@ -165,23 +168,25 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
     const storedId = lastConvKey ? localStorage.getItem(lastConvKey) : null
     const match = convs.find(c => c.id === storedId && !c.deleted)
     if (match) {
-      setActiveConvId(match.id)
+      queueMicrotask(() => setActiveConvId(match.id))
     } else {
       const mostRecent = [...convs]
         .filter(c => !c.deleted)
         .sort((a, b) => tsToMs(b.updatedAt) - tsToMs(a.updatedAt))[0]
-      if (mostRecent) setActiveConvId(mostRecent.id)
+      if (mostRecent) queueMicrotask(() => setActiveConvId(mostRecent.id))
     }
   }, [open, userId, convs, lastConvKey])
 
   // ── Realtime listener: ONLY the open conversation's messages ──
   useEffect(() => {
     if (!open || !activeConvId) {
-      setDbMessages([])
-      setMessagesLoading(false)
+      queueMicrotask(() => {
+        setDbMessages([])
+        setMessagesLoading(false)
+      })
       return
     }
-    setMessagesLoading(true)
+    queueMicrotask(() => setMessagesLoading(true))
     const unsub = subscribeConversationMessages(
       activeConvId,
       (items) => {
@@ -205,15 +210,14 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
         health: m.metadata?.health,
       }
     ))
-    const pending = [...optimisticRef.current.values()]
+    const pending = optimisticItems
       .filter(o => !db.some(d => d.id === o.id))
       .map(o => toUiMessage(o.id, o.role, o.text, '…'))
     return [...db, ...pending]
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dbMessages, optimisticTick])
+  }, [dbMessages, optimisticItems])
 
   useEffect(() => { historyRef.current = messages }, [messages])
-  dbMessagesRef.current = dbMessages
+  useEffect(() => { dbMessagesRef.current = dbMessages }, [dbMessages])
 
   // Cancel any in-flight Gemini request when the panel unmounts.
   useEffect(() => {
@@ -242,8 +246,8 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
 
   const showNotice = useCallback((msg) => {
     setNotice(msg)
-    window.clearTimeout(showNotice._t)
-    showNotice._t = window.setTimeout(() => setNotice(''), 3500)
+    window.clearTimeout(noticeTimerRef.current)
+    noticeTimerRef.current = window.setTimeout(() => setNotice(''), 3500)
   }, [])
 
   // One-line conversation meta update — local state + Firestore.
@@ -256,8 +260,9 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
     if (!conv || !conv.id) return
     abortRef.current?.abort()
     sendingRef.current = false
+    setIsSending(false)
     confirmRef.current = null
-    optimisticRef.current.clear()
+    setOptimisticItems([])
     setActiveConvId(conv.id)
     if (lastConvKey) localStorage.setItem(lastConvKey, conv.id)
     setSendError('')
@@ -267,8 +272,9 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
   const startNewChat = useCallback(() => {
     abortRef.current?.abort()
     sendingRef.current = false
+    setIsSending(false)
     confirmRef.current = null
-    optimisticRef.current.clear()
+    setOptimisticItems([])
     setActiveConvId(null)
     if (lastConvKey) localStorage.removeItem(lastConvKey)
     setDbMessages([])
@@ -368,7 +374,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
 
   const handleExport = useCallback(async (conv, format) => {
     if (!conv) return
-    let items = []
+    let items
     if (conv.id === activeConvIdRef.current) {
       items = historyRef.current.map(m => ({
         role: m.role,
@@ -412,7 +418,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
         role,
         title: autoTitleFor(firstPrompt),
       })
-      optimisticRef.current.clear()
+      setOptimisticItems([])
       setActiveConvId(conv.id)
       if (lastConvKey) localStorage.setItem(lastConvKey, conv.id)
       setConvs(prev => prev.some(c => c.id === conv.id) ? prev : [conv, ...prev])
@@ -435,8 +441,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
     } catch (err) {
       console.error('[Pulse AI] message save failed (shown locally):', err?.message || err)
     }
-    optimisticRef.current.set(id, { id, role: mRole, text })
-    setOptimisticTick(t => t + 1)
+    setOptimisticItems(prev => [...prev.filter(x => x.id !== id), { id, role: mRole, text }])
     return id
   }, [])
 
@@ -489,6 +494,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
     const controller = new AbortController()
     abortRef.current = controller
     sendingRef.current = true
+    setIsSending(true)
     setSendError('')
     setInput('')
     setStreamingText('')
@@ -497,6 +503,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
     const convId = activeConvIdRef.current || await ensureUserConversation(text)
     if (!convId) {
       sendingRef.current = false
+      setIsSending(false)
       showNotice('Could not start the conversation — please try again.')
       return
     }
@@ -560,6 +567,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
       bumpConvMeta(convId, "I couldn't determine what you meant. Please try again, or type \"help\" to see what I can answer.", 1)
     } finally {
       sendingRef.current = false
+      setIsSending(false)
       setIsTyping(false)
       setIsStreaming(false)
       setStreamingText('')
@@ -720,7 +728,7 @@ function ChatPanel({ role, roleLabel, userName, gymName, open, onClose }) {
         {/* ── Suggested prompts (fresh conversations only) ── */}
         {!messagesLoading && messages.length === 0 && !isTyping && !isStreaming && (
           <div className="ai-chips-wrap">
-            <SuggestionChips role={role} onPick={handleChip} disabled={isTyping || sendingRef.current} />
+            <SuggestionChips role={role} onPick={handleChip} disabled={isTyping || isSending} />
           </div>
         )}
 

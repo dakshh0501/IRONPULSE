@@ -786,8 +786,7 @@ export function AppProvider({ children }) {
       unsub = subscribeToMyReferrals(currentUser.uid, (data) => { setReferrals(data); setReferralsLoading(false) }, reportSnapshotError)
     } else if (gymId) {
       unsub = subscribeToGymReferrals(gymId, (data) => { setReferrals(data); setReferralsLoading(false) }, reportSnapshotError)
-    } else {
-      setReferralsLoading(false)
+    (() => setReferralsLoading(false))
     }
     return () => { if (unsub) unsub() }
   }, [currentUser, authLoading, effectiveRole, gymId, reportSnapshotError])

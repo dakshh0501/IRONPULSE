@@ -471,9 +471,9 @@ export default function Settings() {
   const [installPrompt, setInstallPrompt] = useState(null)
   const [installSupported, setInstallSupported] = useState(false)
   useEffect(() => {
+    if (window.matchMedia('(display-mode: standalone)').matches) return
     const handler = (e) => { e.preventDefault(); setInstallPrompt(e); setInstallSupported(true) }
     window.addEventListener('beforeinstallprompt', handler)
-    if (window.matchMedia('(display-mode: standalone)').matches) setInstallSupported(false)
     return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [])
 
@@ -1121,17 +1121,17 @@ export default function Settings() {
                       <p className="settings-notif-group-title" style={{ marginBottom:12 }}>Payment Gateway</p>
                       <div className="settings-integration-row">
                         <div className="settings-integration-info">
-                          <span className="settings-integration-name">PhonePe</span>
-                          <span className="settings-integration-desc">Payment processing via PhonePe</span>
+                          <span className="settings-integration-name">Cashfree Gateway</span>
+                          <span className="settings-integration-desc">UPI, Cards &amp; NetBanking payment processing</span>
                         </div>
                         <span className="badge badge-green" style={{ fontSize:11 }}>ACTIVE</span>
                       </div>
                       <div className="setting-row">
                         <div className="setting-row-info">
                           <p className="setting-row-label">Auto Invoice</p>
-                          <p className="setting-row-desc">Automatically generate invoices on payment</p>
+                          <p className="setting-row-desc">Automatically generate invoice numbers (INV-*) on verified payments</p>
                         </div>
-                        <span style={{ fontSize: 11, color: 'var(--text-dim)', padding: '2px 8px', background: 'var(--card)', border: '1px solid var(--card-border)', borderRadius: 10 }}>Pending implementation</span>
+                        <span className="badge badge-green" style={{ fontSize:11 }}>ENABLED</span>
                       </div>
                     </div>
 
@@ -1149,8 +1149,8 @@ export default function Settings() {
               <Section icon="⚙️" title="Integrations" desc="Connected services and third-party tools">
                 <div className="settings-integration-row">
                   <div className="settings-integration-info">
-                    <span className="settings-integration-name">PhonePe Gateway</span>
-                    <span className="settings-integration-desc">Payment processing via PhonePe</span>
+                    <span className="settings-integration-name">Cashfree Payments</span>
+                    <span className="settings-integration-desc">Primary payment gateway (UPI, Cards, NetBanking)</span>
                   </div>
                   <span className="badge badge-green" style={{ fontSize:11 }}>ACTIVE</span>
                 </div>

@@ -11,10 +11,9 @@ export default function TrainerDashboard() {
   const [dataLoaded, setDataLoaded] = useState(false)
 
   useEffect(() => {
-    if (members.length > 0 || trainers.length > 0) { setDataLoaded(true); return }
     const timer = setTimeout(() => setDataLoaded(true), 4000)
     return () => clearTimeout(timer)
-  }, [members.length, trainers.length])
+  }, [])
 
   // ─────────────────────────────
   // Assigned members

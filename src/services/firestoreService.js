@@ -1055,11 +1055,16 @@ function mapFeatureRequestRow(r) {
 }
 
 function mapContactMessageRow(r) {
+  const rawMessage = String(r.message || '')
+  const phoneMatch = rawMessage.match(/(?:^|\n)Phone:\s*([^\n]+)\s*$/)
+  const phone = phoneMatch ? phoneMatch[1].trim() : ''
+  const message = phoneMatch ? rawMessage.slice(0, phoneMatch.index).trim() : rawMessage
   return {
     id: r.id,
     name: r.name || '',
     email: r.email || '',
-    message: r.message || '',
+    phone,
+    message,
     status: r.status || 'New',
     createdAt: r.created_at || '',
   }
@@ -1932,12 +1937,12 @@ async function supabaseAddContactMessage(msgData) {
     id,
     name: msgData.name || null,
     email: msgData.email || null,
-    message: msgData.message || null,
+    message: `${msgData.message || ''}${msgData.phone ? `\nPhone: ${String(msgData.phone).trim()}` : ''}`.trim() || null,
     status: 'New',
   }
-  const { data, error } = await sbTable(sb, 'contact_messages').insert(row).select('*').single()
+  const { error } = await sbTable(sb, 'contact_messages').insert(row)
   if (error) throw sbError(error)
-  const contactId = data.id
+  const contactId = id
   try {
     // Notification side-write (super-admin target) â€” best effort.
     // notifications.user_id is a NOT-NULL FK to profiles(firebase_uid), so this

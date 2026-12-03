@@ -25,7 +25,6 @@ export default function LicenseGuard({ children }) {
     if (authLoading) return
 
     if (!needsCheck) {
-      setLicenseState('ok')
       return
     }
 

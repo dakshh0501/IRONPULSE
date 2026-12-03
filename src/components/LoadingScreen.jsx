@@ -2,8 +2,7 @@ import { useRef, useState, useEffect, useCallback } from 'react'
 import { BRAND } from '../config/branding'
 import HexBackground from './HexBackground'
 
-const styles = document.createElement('style')
-styles.textContent = `
+const LS_CSS = `
 @keyframes ls-logo-in {
   0% { opacity: 0; transform: scale(0.8); }
   100% { opacity: 1; transform: scale(1); }
@@ -26,18 +25,26 @@ styles.textContent = `
   100% { opacity: 1; transform: translateY(0); }
 }
 `
-document.head.appendChild(styles)
 
 export default function LoadingScreen({ onReady, ready = true }) {
-  const startTime = useRef(Date.now())
+  const startTime = useRef(0)
   const readyRef = useRef(ready)
-  readyRef.current = ready
   const [fadeOut, setFadeOut] = useState(false)
 
   useEffect(() => {
+    const id = 'ironpulse-loading-styles'
+    if (!document.getElementById(id)) {
+      const el = document.createElement('style')
+      el.id = id
+      el.textContent = LS_CSS
+      document.head.appendChild(el)
+    }
     startTime.current = Date.now()
-    setFadeOut(false)
   }, [])
+
+  useEffect(() => {
+    readyRef.current = ready
+  }, [ready])
 
   useEffect(() => {
     const minDuration = 1500

@@ -61,7 +61,6 @@ function useCountdown(targetIso) {
 
   useEffect(() => {
     if (!targetIso) return
-    setRemaining(null)
     const target = new Date(targetIso).getTime()
 
     function tick() {
@@ -75,12 +74,12 @@ function useCountdown(targetIso) {
       setRemaining(`${mins}:${String(secs).padStart(2, '0')}`)
     }
 
-    tick()
+    const initId = setTimeout(tick, 0)
     const id = setInterval(tick, 1000)
-    return () => clearInterval(id)
+    return () => { clearTimeout(initId); clearInterval(id) }
   }, [targetIso])
 
-  return remaining
+  return targetIso ? remaining : null
 }
 
 function PaymentStatusContent() {
@@ -105,9 +104,9 @@ function PhonePePaymentStatus() {
   const { refreshPaymentStatus } = useApp()
 
   const attemptId = searchParams.get('attemptId')
-  const [status, setStatus] = useState('loading')
+  const [status, setStatus] = useState(() => (attemptId ? 'loading' : 'error'))
   const [attempt, setAttempt] = useState(null)
-  const [error, setError] = useState(null)
+  const [error, setError] = useState(() => (attemptId ? null : 'No payment attempt ID provided.'))
   const [verifying, setVerifying] = useState(false)
   const pollRef = useRef(null)
   const cancelledRef = useRef(false)
@@ -159,16 +158,17 @@ function PhonePePaymentStatus() {
 
   // Initial verification + auto-poll for pending
   useEffect(() => {
-    if (!attemptId) {
-      setStatus('error')
-      setError('No payment attempt ID provided.')
-      return
-    }
+    if (!attemptId) return
 
     cancelledRef.current = false
-    setVerifying(true)
-
-    doVerify().finally(() => setVerifying(false))
+    Promise.resolve()
+      .then(() => {
+        if (!cancelledRef.current) setVerifying(true)
+        return doVerify()
+      })
+      .finally(() => {
+        if (!cancelledRef.current) setVerifying(false)
+      })
 
     pollRef.current = setInterval(async () => {
       if (cancelledRef.current) return

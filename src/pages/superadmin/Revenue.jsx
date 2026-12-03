@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 
@@ -16,9 +16,9 @@ function Widget({ label, value, icon, color }) {
 
 export default function PlatformRevenue() {
   const { payments, gyms } = useApp()
+  const [now] = useState(() => Date.now())
 
   const totals = useMemo(() => {
-    const now = Date.now()
     const monthAgo = now - 30 * 86400000
     const yearAgo = now - 365 * 86400000
     let monthly = 0, yearly = 0, pendingPay = 0, renewals = 0
@@ -33,7 +33,7 @@ export default function PlatformRevenue() {
     })
 
     return { monthly, yearly, pendingPay, renewals }
-  }, [payments])
+  }, [payments, now])
 
   const revenueChart = useMemo(() => {
     const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']

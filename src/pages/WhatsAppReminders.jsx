@@ -10,7 +10,7 @@
 // Phone numbers are masked everywhere in this UI.
 // ═══════════════════════════════════════════════════════════════
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -44,18 +44,22 @@ export default function WhatsAppReminders() {
   const { effectiveRole } = useAuth()
   const canAccess = effectiveRole === 'super_admin' || effectiveRole === 'gym_admin'
 
-  const [cfg, setCfg] = useState(null)
   const [toast, setToast] = useState('')
+  const [draftCfg, setDraftCfg] = useState(null)
+  const cfg = draftCfg ?? whatsappConfig
+  const setCfg = useCallback((updater) => {
+    setDraftCfg(prev => {
+      const base = prev ?? whatsappConfig
+      return typeof updater === 'function' ? updater(base) : updater
+    })
+  }, [whatsappConfig])
   const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
   const [testPhone, setTestPhone] = useState('')
   const [testResult, setTestResult] = useState('')
   const [announceMemberId, setAnnounceMemberId] = useState('')
   const [announceBody, setAnnounceBody] = useState('')
   const [showLegacy, setShowLegacy] = useState(false)
-
-  useEffect(() => {
-    if (whatsappConfig) setCfg(whatsappConfig)
-  }, [whatsappConfig])
 
   const gymName = gymSettings?.name || 'IronForge';
 
@@ -94,7 +98,7 @@ export default function WhatsAppReminders() {
 
   const ruleDefs = useMemo(() => {
     const defs = {}
-    try { whatsapp.getRuleDefs().forEach(d => { defs[d.key] = d }) } catch {}
+    try { whatsapp.getRuleDefs().forEach(d => { defs[d.key] = d }) } catch { /* ignore rule init error */ }
     return defs
   }, [whatsapp])
 

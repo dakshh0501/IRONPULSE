@@ -145,7 +145,9 @@ function AppShell() {
   }, [sidebarCollapsed])
 
   const mobileOpenRef = useRef(mobileOpen)
-  mobileOpenRef.current = mobileOpen
+  useEffect(() => {
+    mobileOpenRef.current = mobileOpen
+  }, [mobileOpen])
 
   // ── Document-level swipe gesture for sidebar open/close ─────
   useEffect(() => {
@@ -282,6 +284,8 @@ function RouterTree() {
         <Route path="/about" element={<PublicRoute><SEOHead /><Landing /></PublicRoute>} />
         <Route path="/privacy" element={<PublicRoute><SEOHead /><Landing /></PublicRoute>} />
         <Route path="/terms" element={<PublicRoute><SEOHead /><Landing /></PublicRoute>} />
+        <Route path="/license" element={<PublicRoute><SEOHead /><Landing /></PublicRoute>} />
+        <Route path="/cookies" element={<PublicRoute><SEOHead /><Landing /></PublicRoute>} />
         <Route path="/verify-email" element={<><SEOHead /><VerifyEmail /></>} />
         <Route path="/rejected" element={<><SEOHead /><Rejected /></>} />
 
@@ -379,7 +383,7 @@ export default function App() {
       {!startupDone && <StartupScreen onEnd={handleStartupEnd} />}
       <AuthProvider>
         <AppProvider>
-          {startupDone ? <ErrorBoundary><RouterTree /></ErrorBoundary> : null}
+          <ErrorBoundary><RouterTree /></ErrorBoundary>
         </AppProvider>
       </AuthProvider>
     </>

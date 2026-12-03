@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
@@ -11,6 +11,7 @@ const PLAN_COLORS = { Trial: '#f59e0b', Basic: '#00c8b4', Pro: '#e8420a', Premiu
 
 // ─── Business Insights ───────────────────────────────────────
 function PlatformInsights({ stats, gyms, subscriptions }) {
+  const [now] = useState(() => Date.now())
   const monthlyRevenue = stats.monthlyRevenue
   const prevMonth = stats.prevMonthRevenue
   const revenueGrowth = prevMonth > 0 ? Math.round(((monthlyRevenue - prevMonth) / prevMonth) * 100) : 0
@@ -18,13 +19,13 @@ function PlatformInsights({ stats, gyms, subscriptions }) {
   const expiryWeek = subscriptions.filter(s => {
     const end = s.endDate?.seconds ? s.endDate.seconds * 1000 : s.endDate ? new Date(s.endDate).getTime() : 0
     if (!end) return false
-    const diff = Math.ceil((end - Date.now()) / (1000*60*60*24))
+    const diff = Math.ceil((end - now) / (1000*60*60*24))
     return diff >= 0 && diff <= 7
   }).length
 
   const monthlySignups = gyms.filter(g => {
     const c = g.createdAt?.seconds ? g.createdAt.seconds * 1000 : g.createdAt ? new Date(g.createdAt).getTime() : 0
-    return c > Date.now() - 30*86400000
+    return c > now - 30*86400000
   }).length
 
   const plans = {}; subscriptions.forEach(s => { const p = s.plan || 'Unknown'; plans[p] = (plans[p]||0) + 1 })
@@ -177,7 +178,7 @@ function PlatformCharts({ gyms, subscriptions, payments }) {
 // ─── Gym Overview Table ─────────────────────────────────────
 function GymTable({ gyms, subscriptions, gymMemberCount, gymRevenue }) {
   const navigate = useNavigate()
-  const today = Date.now()
+  const [today] = useState(() => Date.now())
   return (
     <div className="sa-table-card">
       <div className="sa-table-header"><span className="sa-table-title">Gym Overview</span><span className="sa-table-count">{gyms.length} gyms</span></div>
@@ -310,8 +311,9 @@ export default function PlatformDashboard() {
     return rev
   }, [payments, gyms])
 
+  const [now] = useState(() => Date.now())
   const stats = useMemo(() => {
-    const now = Date.now(); const monthAgo = now - 30*86400000
+    const monthAgo = now - 30*86400000
     const totalGyms = gyms.length
     const activeGyms = gyms.filter(g => g.approvalStatus === 'approved' || g.status === 'active').length
     const trialGyms = subscriptions.filter(s => (s.plan || '').toLowerCase() === 'trial' || s.status === 'trial').length
@@ -330,7 +332,7 @@ export default function PlatformDashboard() {
     const totalTrainers = trainers.length
     const monthlySignups = gyms.filter(g => { const c = g.createdAt?.seconds ? g.createdAt.seconds*1000 : g.createdAt ? new Date(g.createdAt).getTime() : 0; return c > monthAgo }).length
     return { totalGyms, activeGyms, trialGyms, expiredGyms, totalRevenue, monthlyRevenue, prevMonthRevenue, mrr, arr, pendingRenewals, pendingCount: pendingCount||0, totalMembers, totalTrainers, monthlySignups, supportTickets: supportTickets.length, licenseUsage: `${activeGyms}/${totalGyms}` }
-  }, [gyms, subscriptions, payments, members, trainers, pendingCount])
+  }, [gyms, subscriptions, payments, members, trainers, pendingCount, now, supportTickets.length])
 
   const handleExport = () => {
     const headers = 'Metric,Value'

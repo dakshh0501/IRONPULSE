@@ -171,7 +171,7 @@ function ReferralCard({ code, settings }) {
   const share = async () => {
     const msg = buildShareMessage(getShareMessageTemplate(settings), code, link)
     if (navigator.share) {
-      try { await navigator.share({ title: 'Refer & Earn — IRONPULSE', text: msg }); return } catch {}
+      try { await navigator.share({ title: 'Refer & Earn — IRONPULSE', text: msg }); return } catch { /* share dismissed */ }
     }
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer')
   }
@@ -358,10 +358,6 @@ export default function MemberDashboard() {
     const timer = setTimeout(() => setDataLoaded(true), 4000)
     return () => clearTimeout(timer)
   }, [])
-
-  useEffect(() => {
-    if (attendance.length > 0 || members.length > 0) setDataLoaded(true)
-  }, [attendance, members])
 
   const myMember = useMemo(
     () => members.find(m => m.authUid === currentUser?.uid),

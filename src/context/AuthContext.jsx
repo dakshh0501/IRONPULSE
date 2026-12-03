@@ -84,8 +84,16 @@ export function AuthProvider({ children }) {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false)
   const [needsVerification, setNeedsVerification] = useState(false)
   const [biometricEnabled, setBiometricEnabledState] = useState(() => isBiometricLoginEnabled())
-  const [biometricGate, setBiometricGate] = useState(false)
+  const [biometricUnlocked, setBiometricUnlocked] = useState(false)
   const [biometricType, setBiometricType] = useState(null)
+  const biometricGate = Boolean(
+    currentUser &&
+    role &&
+    biometricEnabled &&
+    !['pending', 'rejected', 'gym_owner_pending'].includes(role) &&
+    currentUser.emailVerified &&
+    !biometricUnlocked
+  )
   const signingUpRef = useRef(false)
   // Password-recovery callback flow: while true, PublicRoute must NOT
   // redirect an authenticated user away from /auth (the GoTrue recovery
@@ -383,9 +391,9 @@ export function AuthProvider({ children }) {
     // The durable copy lives on users/{uid}.referredBy (written by signUp);
     // processing clears this park so it never lingers across accounts.
     if (referredBy) {
-      try { localStorage.setItem(PENDING_REFERRAL_KEY, referredBy) } catch (_) {}
+      try { localStorage.setItem(PENDING_REFERRAL_KEY, referredBy) } catch (_) { /* ignore storage error */ }
     } else {
-      try { localStorage.removeItem(PENDING_REFERRAL_KEY) } catch (_) {}
+      try { localStorage.removeItem(PENDING_REFERRAL_KEY) } catch (_) { /* ignore storage error */ }
     }
 
     signingUpRef.current = true
@@ -416,7 +424,7 @@ export function AuthProvider({ children }) {
       } catch (profileErr) {
         await logOut()
         setAuthError('Unable to load profile. Check your network connection.')
-        throw new Error('Unable to load profile.')
+        throw new Error('Unable to load profile.', { cause: profileErr })
       }
 
       // Same normalization as the auth subscription listener: role
@@ -472,7 +480,7 @@ export function AuthProvider({ children }) {
       setRole(null)
       setIsSuperAdmin(false)
       setNeedsVerification(false)
-      setBiometricGate(false)
+      setBiometricUnlocked(false)
       setAuthError('')
       applyAccentColor(DEFAULT_ACCENT) // reset to default on sign-out
     }
@@ -588,15 +596,7 @@ export function AuthProvider({ children }) {
     }).catch(() => {})
   }, [])
 
-  // ── Biometric gate: when session restores via persistence and
-  // biometric is enabled, show gate before rendering app content.
-  useEffect(() => {
-    if (currentUser && role && biometricEnabled && !['pending','rejected','gym_owner_pending'].includes(role) && currentUser.emailVerified) {
-      setBiometricGate(true)
-    } else {
-      setBiometricGate(false)
-    }
-  }, [currentUser, role, biometricEnabled])
+  // Biometric gate is derived synchronously from auth + biometricEnabled + biometricUnlocked.
 
   async function enableBiometric() {
     const available = await isBiometricAvailable()
@@ -617,7 +617,7 @@ export function AuthProvider({ children }) {
   function disableBiometric() {
     setBiometricLoginEnabled(false)
     setBiometricEnabledState(false)
-    setBiometricGate(false)
+    setBiometricUnlocked(false)
     clearBiometricCache()
   }
 
@@ -637,7 +637,7 @@ export function AuthProvider({ children }) {
       subtitle: 'Quick access',
       description: 'Authenticate to unlock the app.',
     })
-    setBiometricGate(false)
+    setBiometricUnlocked(true)
   }
 
   // ── Derived gymId ───────────────────────────────────────────

@@ -15,7 +15,7 @@ export default class ErrorBoundary extends Component {
           <div style={{fontSize: 48, marginBottom: 12}}>⚠️</div>
           <h3>Something went wrong</h3>
           <p style={{fontSize: 13, color: 'var(--text-muted)', marginTop: 4}}>{this.state.error?.message}</p>
-          {process.env.NODE_ENV !== 'production' && this.state.errorInfo && (
+          {import.meta.env.DEV && this.state.errorInfo && (
             <pre style={{fontSize: 11, color: 'var(--text-muted)', marginTop: 12, maxWidth: 600, overflow: 'auto', textAlign: 'left', background: 'var(--bg-secondary)', padding: 12, borderRadius: 8}}>
               {this.state.errorInfo.componentStack}
             </pre>

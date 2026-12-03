@@ -512,8 +512,8 @@ export default function SuperAdminSubscriptions() {
     }
   }, [subscriptions, initLoading])
 
+  const [now] = useState(() => Date.now())
   const stats = useMemo(() => {
-    const now = Date.now()
     const active = subscriptions.filter(s => s.status === 'active' || s.paymentStatus === 'paid').length
     const expired = subscriptions.filter(s => {
       const end = s.endDate?.seconds ? s.endDate.seconds * 1000 : s.endDate ? new Date(s.endDate).getTime() : 0
@@ -540,7 +540,7 @@ export default function SuperAdminSubscriptions() {
       return end > 0 && end < now + 14 * 86400000 && end >= now
     }).length
     return { active, expired, renewalDue, trial, mrr, arr, collectionRate, pendingRenewals }
-  }, [subscriptions])
+  }, [subscriptions, now])
 
   const filtered = useMemo(() => {
     let list = [...subscriptions]
@@ -590,8 +590,8 @@ export default function SuperAdminSubscriptions() {
       case 'Amount High': list.sort((a, b) => (b.amount || 0) - (a.amount || 0)); break
       case 'Amount Low': list.sort((a, b) => (a.amount || 0) - (b.amount || 0)); break
       case 'Expiry Soon': list.sort((a, b) => {
-        const aEnd = a.endDate?.seconds || new Date(a.endDate || Date.now() + 999e9).getTime() / 1000 || 0
-        const bEnd = b.endDate?.seconds || new Date(b.endDate || Date.now() + 999e9).getTime() / 1000 || 0
+        const aEnd = a.endDate?.seconds || new Date(a.endDate || now + 999e9).getTime() / 1000 || 0
+        const bEnd = b.endDate?.seconds || new Date(b.endDate || now + 999e9).getTime() / 1000 || 0
         return aEnd - bEnd
       }); break
       case 'Expiry Far': list.sort((a, b) => {
@@ -602,7 +602,7 @@ export default function SuperAdminSubscriptions() {
       default: break
     }
     return list
-  }, [subscriptions, gyms, localSearch, globalSearch, statusFilter, planFilter, billingFilter, sortBy])
+  }, [subscriptions, gyms, localSearch, globalSearch, statusFilter, planFilter, billingFilter, sortBy, now])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE))
   const safePage = Math.min(page, totalPages)
@@ -865,7 +865,7 @@ export default function SuperAdminSubscriptions() {
               ) : paginated.map((s, i) => {
                 const gym = gyms.find(g => g.id === s.gymId || g.gymId === s.gymId)
                 const endDate = s.endDate?.seconds ? new Date(s.endDate.seconds * 1000) : s.endDate ? new Date(s.endDate) : null
-                const daysRemaining = endDate ? Math.ceil((endDate.getTime() - Date.now()) / 86400000) : null
+                const daysRemaining = endDate ? Math.ceil((endDate.getTime() - now) / 86400000) : null
                 return (
                   <tr key={s.id} onClick={() => { setSelectedSubId(s.id); setDrawerTab('overview') }}>
                     <td style={{ fontWeight: 600, color: 'var(--text)' }}>{gym?.gymName || s.gymId || '—'}</td>
@@ -992,7 +992,7 @@ export default function SuperAdminSubscriptions() {
                       ['📆', 'Days Remaining', (() => {
                         const end = selectedSub.endDate?.seconds ? new Date(selectedSub.endDate.seconds * 1000) : selectedSub.endDate ? new Date(selectedSub.endDate) : null
                         if (!end) return '—'
-                        const days = Math.ceil((end.getTime() - Date.now()) / 86400000)
+                        const days = Math.ceil((end.getTime() - now) / 86400000)
                         return days > 0 ? `${days} days` : 'Expired'
                       })()],
                       ['🔄', 'Auto Renew', selectedSub.autoRenew ? 'Enabled' : 'Disabled'],

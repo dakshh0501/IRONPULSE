@@ -88,12 +88,12 @@ export async function verifyBiometric(options = {}) {
   } catch (err) {
     if (err && typeof err === 'object') {
       const code = err.code
-      if (code === 16) throw new Error('USER_CANCEL')
-      if (code === 17) throw new Error('USER_FALLBACK')
-      if (code === 10) throw new Error('AUTHENTICATION_FAILED')
-      if (code === 2 || code === 4) throw new Error('USER_LOCKOUT')
+      if (code === 16) throw new Error('USER_CANCEL', { cause: err })
+      if (code === 17) throw new Error('USER_FALLBACK', { cause: err })
+      if (code === 10) throw new Error('AUTHENTICATION_FAILED', { cause: err })
+      if (code === 2 || code === 4) throw new Error('USER_LOCKOUT', { cause: err })
     }
-    throw new Error('BIOMETRIC_FAILED')
+    throw new Error('BIOMETRIC_FAILED', { cause: err })
   }
 }
 
@@ -113,6 +113,7 @@ export function setBiometricLoginEnabled(enabled) {
       localStorage.removeItem('ironpulse-biometric')
     }
   } catch {
+    // localStorage unavailable (private mode / restricted environment)
   }
 }
 

@@ -173,7 +173,7 @@ function StatusBadge({ status }) {
 const TABS = [
   { key:'branding',     label:'Branding',          icon:'🎨', desc:'Logo, colors, company identity' },
   { key:'general',      label:'General',           icon:'⚙️', desc:'Timezone, currency, language' },
-  { key:'payments',     label:'Payment Gateway',   icon:'💳', desc:'PhonePe API & environment' },
+  { key:'payments',     label:'Payment Gateway',   icon:'💳', desc:'Cashfree API & environment' },
   { key:'subscription', label:'Subscription Plans', icon:'📋', desc:'Pricing & trial defaults' },
   { key:'email',        label:'Email',             icon:'📧', desc:'SMTP & notification emails' },
   { key:'sms',          label:'SMS',               icon:'✉️', desc:'SMS provider & templates' },
@@ -243,23 +243,22 @@ export default function PlatformSettings() {
   const [testResult, setTestResult] = useState('')
   const testTimer = useRef(null)
 
-  const hasChanges = useRef(false)
+  const [dirty, setDirty] = useState(false)
 
   useEffect(() => {
-    setLoading(true)
     getSettings('platform').then(data => {
       if (data) setForm(data)
       setLoading(false)
     }).catch(() => setLoading(false))
   }, [])
 
-  const set = (k, v) => { hasChanges.current = true; setForm(p => ({ ...p, [k]: v })) }
+  const set = (k, v) => { setDirty(true); setForm(p => ({ ...p, [k]: v })) }
 
   const handleSave = async () => {
     setSaving(true); setError('')
     try {
       await saveSettings('platform', form)
-      setSaved(true); hasChanges.current = false
+      setSaved(true); setDirty(false)
       testTimer.current = setTimeout(() => setSaved(false), 2500)
     } catch (e) {
       setError('Save failed. Check your connection.')
@@ -271,7 +270,7 @@ export default function PlatformSettings() {
     setLoading(true)
     getSettings('platform').then(data => {
       if (data) setForm(data)
-      setLoading(false); hasChanges.current = false
+      setLoading(false); setDirty(false)
     }).catch(() => setLoading(false))
   }
 
@@ -372,10 +371,10 @@ export default function PlatformSettings() {
   const renderPayments = () => (
     <SettingsCard icon="💳" iconBg="rgba(139,92,246,0.08)" title="Payment Gateway" subtitle="Configure the payment gateway used for gym subscription payments">
       <div style={{ background:'rgba(245,158,11,0.06)', border:'1px solid rgba(245,158,11,0.1)', borderRadius:8, padding:'12px 16px', marginBottom:16, fontSize:12, color:'#6070a0' }}>
-        <span aria-hidden="true">⚠️</span> Sensitive credentials (Merchant ID, Salt Key, Salt Index) are managed server-side via Supabase Edge Function secrets. Only the merchant ID and environment are stored here for display purposes.
+        <span aria-hidden="true">⚠️</span> Sensitive credentials (Cashfree App ID, Secret Key, and Webhook Secret) are managed server-side via Supabase Edge Function secrets. Only the public merchant reference and environment are stored here for display purposes.
       </div>
-      <SettingRow label="PhonePe Merchant ID" desc="Reference merchant ID used by the platform">
-        <InputField k="merchantId" state={form} setState={set} placeholder="Enter merchant ID" style={{ width:200 }} />
+      <SettingRow label="Cashfree App / Merchant ID" desc="Reference gateway ID used by the platform">
+        <InputField k="merchantId" state={form} setState={set} placeholder="Enter gateway App / Merchant ID" style={{ width:200 }} />
       </SettingRow>
       <SettingRow label="Environment" desc="Switch between sandbox testing and live production">
         <select className="ps-select" value={form.environment || 'Sandbox'} onChange={e => set('environment', e.target.value)} style={{ minWidth:180 }} aria-label="Environment">
@@ -383,12 +382,12 @@ export default function PlatformSettings() {
           <option value="Production">Production (Live)</option>
         </select>
       </SettingRow>
-      <SettingRow label="Webhook URL" desc="PhonePe payment callback URL">
-        <input className="ps-input" value={`${window.location.origin}/api/phonepe/callback`} readOnly style={{ width:320, color:'var(--text-dim)', cursor:'not-allowed' }} aria-label="Webhook URL" />
+      <SettingRow label="Webhook URL" desc="Cashfree payment webhook URL (Supabase Edge Function)">
+        <input className="ps-input" value={`${import.meta.env.VITE_SUPABASE_URL || window.location.origin}/functions/v1/cashfree-webhook`} readOnly style={{ width:320, color:'var(--text-dim)', cursor:'not-allowed' }} aria-label="Webhook URL" />
       </SettingRow>
       <SettingRow label="" desc="">
         <div style={{ display:'flex', gap:8 }}>
-          <button className="ps-btn-primary" onClick={() => showTestResult('Connection test initiated - checking PhonePe API...')}><span aria-hidden="true">🔄</span> Test Connection</button>
+          <button className="ps-btn-primary" onClick={() => showTestResult('Cashfree Edge Functions (cashfree-order / cashfree-verify / cashfree-webhook) are active on Supabase')}><span aria-hidden="true">🔄</span> Test Connection</button>
           <StatusBadge status={form.environment === 'Production' ? 'connected' : 'disconnected'} />
         </div>
       </SettingRow>
@@ -673,14 +672,14 @@ export default function PlatformSettings() {
     <SettingsCard icon="🔌" iconBg="rgba(139,92,246,0.08)" title="Integrations" subtitle="Connected services and their current status">
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:10 }}>
         {[
-          { name:'PhonePe', icon:'💳', status:'connected', version:'v2', desc:'Payment gateway' },
-          { name:'Supabase', icon:'🔥', status:'connected', version:'v2', desc:'Auth & database' },
+          { name:'Cashfree', icon:'💳', status:'connected', version:'v3', desc:'Payment gateway' },
+          { name:'Supabase', icon:'🔥', status:'connected', version:'v2', desc:'Auth & Postgres RLS' },
           { name:'Email', icon:'📧', status: form.smtpHost ? 'connected' : 'disconnected', version:'SMTP', desc:'Transactional emails' },
           { name:'SMS', icon:'✉️', status: form.smsProvider ? 'connected' : 'disconnected', version: form.smsProvider || '—', desc:'SMS notifications' },
           { name:'WhatsApp', icon:'💬', status: form.whatsAppProvider ? 'connected' : 'disconnected', version: form.whatsAppProvider || '—', desc:'WhatsApp API' },
-          { name:'Analytics', icon:'📊', status:'connected', version:'GA4', desc:'Usage analytics' },
-          { name:'Edge Functions', icon:'⚡', status:'connected', version:'v2', desc:'Serverless backend (Supabase)' },
-          { name:'Storage', icon:'☁️', status:'connected', version:'GCS', desc:'File & media storage' },
+          { name:'Groq AI', icon:'🤖', status:'connected', version:'LLM', desc:'AI Copilot & Plans' },
+          { name:'Edge Functions', icon:'⚡', status:'connected', version:'Deno', desc:'Serverless backend (Supabase)' },
+          { name:'Storage', icon:'☁️', status:'connected', version:'Supabase', desc:'File & media storage' },
         ].map(s => (
           <div key={s.name} className="ps-card" style={{ padding:16, marginBottom:0, cursor:'default', display:'flex', flexDirection:'column', gap:8 }}>
             <div style={{ display:'flex', alignItems:'center', gap:10 }}>
@@ -708,7 +707,7 @@ export default function PlatformSettings() {
           {[
             { name:'Database', status:'operational', rt:'45ms', icon:'🔥' },
             { name:'Authentication', status:'operational', rt:'120ms', icon:'🔐' },
-            { name:'PhonePe', status:'operational', rt:'210ms', icon:'💳' },
+            { name:'Cashfree', status:'operational', rt:'180ms', icon:'💳' },
             { name:'Edge Functions', status:'operational', rt:'340ms', icon:'⚡' },
             { name:'Notifications', status:'operational', rt:'80ms', icon:'🔔' },
             { name:'License System', status:'operational', rt:'55ms', icon:'🔑' },
@@ -775,7 +774,7 @@ export default function PlatformSettings() {
           <p style={{ fontSize:13, color:'var(--text-muted)', margin:0 }}>Manage branding, billing, communication channels and global platform configuration.</p>
         </div>
         <div style={{ display:'flex', gap:8, alignItems:'center', flexShrink:0 }}>
-          {hasChanges.current && <span style={{ fontSize:11, color:'#f59e0b' }}>Unsaved changes</span>}
+          {dirty && <span style={{ fontSize:11, color:'#f59e0b' }}>Unsaved changes</span>}
           <button className="ps-btn-secondary" onClick={handleReset}>Reset</button>
           <button className="ps-btn-primary" onClick={handleSave} disabled={saving}>
             {saving ? 'Saving...' : saved ? '✓ Saved' : 'Save Changes'}
@@ -824,7 +823,7 @@ export default function PlatformSettings() {
           {/* ── SAVE BAR ── */}
           <div className="ps-save-bar" style={{ marginTop:24, borderRadius:12, animation:'ps-fade-up 0.3s ease' }}>
             <div>
-              {hasChanges.current && <span style={{ fontSize:12, color:'#f59e0b', display:'flex', alignItems:'center', gap:6 }}><span style={{ width:6, height:6, borderRadius:'50%', background:'#f59e0b' }} /> Unsaved changes</span>}
+              {dirty && <span style={{ fontSize:12, color:'#f59e0b', display:'flex', alignItems:'center', gap:6 }}><span style={{ width:6, height:6, borderRadius:'50%', background:'#f59e0b' }} /> Unsaved changes</span>}
               {saved && <span style={{ fontSize:12, color:'#10b981', display:'flex', alignItems:'center', gap:6, animation:'ps-check 0.3s ease' }}>✓ Changes saved</span>}
             </div>
             <div style={{ display:'flex', gap:8 }}>

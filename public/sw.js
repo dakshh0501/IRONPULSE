@@ -1,5 +1,5 @@
-const CACHE = 'ironpulse-v3'
-const STATIC_CACHE = 'ironpulse-static-v3'
+const CACHE = 'ironpulse-v4'
+const STATIC_CACHE = 'ironpulse-static-v4'
 const SHELL_URLS = ['/']
 
 self.addEventListener('install', (e) => {
@@ -48,13 +48,13 @@ self.addEventListener('fetch', (e) => {
   }
   const isNavigation = e.request.mode === 'navigate'
   const isStatic = /\.(js|jsx|ts|tsx|css|png|jpg|jpeg|gif|svg|ico|woff2?|ttf|eot|webp|avif|mp4|webm)$/i.test(url.pathname)
-  const isFirestore = /firestore|firebaseio|googleapis/.test(url.hostname)
+  const isApiBackend = /supabase\.co|supabase\.in|cashfree\.com|groq\.com|firestore|firebaseio|googleapis/.test(url.hostname)
 
   if (isStatic) {
     e.respondWith(cacheFirst(e.request))
   } else if (isNavigation) {
     e.respondWith(navStrategy(e))
-  } else if (isFirestore) {
+  } else if (isApiBackend) {
     e.respondWith(networkOnly(e))
   } else {
     e.respondWith(networkFirst(e.request))

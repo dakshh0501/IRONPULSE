@@ -16,6 +16,7 @@ export default function Members() {
   const isTrainer = effectiveRole === 'trainer'
 
   const [dataLoaded, setDataLoaded] = useState(false)
+  const effectiveDataLoaded = dataLoaded || members.length > 0
   const [filter,     setFilter]     = useState('All')
   const [modalOpen,  setModalOpen]  = useState(false)
   const [editMember, setEditMember] = useState(null)
@@ -28,11 +29,10 @@ export default function Members() {
   const [sortBy,     setSortBy]     = useState('name')
 
   useEffect(() => {
-    if (members.length > 0) { setDataLoaded(true); return }
-    if (members.length === 0 && dataLoaded) return
+    if (effectiveDataLoaded) return
     const timer = setTimeout(() => setDataLoaded(true), 3000)
     return () => clearTimeout(timer)
-  }, [members.length, dataLoaded])
+  }, [effectiveDataLoaded])
   const pageSize = 15
 
   // AI Action Engine handlers — scoped, DOM-level only.

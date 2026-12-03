@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { verifyEmailWithCode, completeRecoveryLink, updatePassword, isRecoveryActive } from '../services/authService'
+import { PLAN_OPTIONS } from '../constants/plans'
 import { openSupportWhatsApp } from '../utils/whatsappSupport'
 import HexBackground from './HexBackground'
 
@@ -146,9 +147,16 @@ export default function Auth() {
       referredBy: refCode ? refCode.toUpperCase() : ''
     }
   })
-  const [referralCodeValid, setReferralCodeValid] = useState(null)
+  const [referralCodeValid, setReferralCodeValid] = useState(() => {
+    const code = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase()
+    return code && /^IP-[A-Z0-9]{6}$/.test(code) ? true : null
+  })
   const [referralCodeChecking, setReferralCodeChecking] = useState(false)
   const [referredByLocked, setReferredByLocked] = useState(() => !!new URLSearchParams(window.location.search).get('ref'))
+  const selectedPlan = useMemo(() => {
+    const raw = (searchParams.get('plan') || '').trim()
+    return PLAN_OPTIONS.find(p => p.toLowerCase() === raw.toLowerCase()) || 'Trial'
+  }, [searchParams])
 
   const checkReferralCodeTimer = useRef(null)
 
@@ -303,12 +311,13 @@ export default function Auth() {
     }
   }, [mode, signupStep, form, confirmPassword, remember, login, register, sendPasswordReset, setAuthError, newPassword, newPasswordConfirm, updatePassword, finishRecovery, logout])
 
-  useEffect(() => {
-    if (mode === 'signup') setSignupStep(1)
-    if (mode === 'login' && remember) {
-      setForm(prev => ({ ...prev, email: localStorage.getItem('ironpulse-remember-email') || '' }))
+  // Keep email field synced when switching to login with "Remember me" checked
+  const switchToLogin = useCallback(() => {
+    setMode('login')
+    if (remember) {
+      setForm(prev => ({ ...prev, email: localStorage.getItem('ironpulse-remember-email') || prev.email }))
     }
-  }, [mode, remember])
+  }, [remember])
 
   useEffect(() => {
     if (cooldown <= 0) return
@@ -346,24 +355,7 @@ export default function Auth() {
     return () => clearInterval(verifyCooldownRef.current)
   }, [])
 
-  // Validate pre-filled referral code from URL param on mount
-  useEffect(() => {
-    const refCode = searchParams.get('ref')
-    if (refCode) {
-      const code = refCode.trim().toUpperCase()
-      if (/^IP-[A-Z0-9]{6}$/.test(code)) {
-        setReferralCodeChecking(true)
-        // Format-only: the onReferralSignup Cloud Function resolves the real
-        // referrer after signup. Invalid/unknown codes simply no-op server-side.
-        const timer = setTimeout(() => {
-          setReferralCodeValid(true)
-          setReferralCodeChecking(false)
-        }, 600)
-        return () => clearTimeout(timer)
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // Pre-filled referral code from URL param is validated lazily in state initialization.
 
   // ── PROCESS AUTH LINKS ──────────────────────────────────────
   // GoTrue links land here with `token_hash` + `type` in the query string
@@ -878,7 +870,19 @@ export default function Auth() {
 
                     {/* ── SIGNUP: Step Progress ── */}
                     {mode === 'signup' && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 24 }}>
+                      <>
+                        {searchParams.get('plan') && (
+                          <div style={{
+                            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                            padding: '8px 12px', borderRadius: 10, marginBottom: 14,
+                            background: 'rgba(232,66,10,0.08)', border: '1px solid rgba(232,66,10,0.2)',
+                            fontSize: 12, color: '#ff8a4a'
+                          }}>
+                            <span>Selected Plan: <strong>{selectedPlan}</strong></span>
+                            <Link to="/pricing" style={{ color: '#00c8b4', textDecoration: 'none', fontWeight: 600 }}>Change</Link>
+                          </div>
+                        )}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 24 }}>
                         {[1, 2, 3].map(s => (
                           <div key={s} style={{ display: 'flex', alignItems: 'center', flex: s < 3 ? 1 : 0 }}>
                             <div className="auth-step-dot" style={{
@@ -893,6 +897,7 @@ export default function Auth() {
                           </div>
                         ))}
                       </div>
+                      </>
                     )}
 
                     {/* ── SIGNUP STEP 1: Owner Details ── */}
@@ -975,7 +980,8 @@ export default function Auth() {
                             ['Full Name', form.name],
                             ['Email', form.email],
                             ['Phone', form.phone],
-                            ['Gym Name', form.gymName]
+                            ['Gym Name', form.gymName],
+                            ['Starting Plan', selectedPlan],
                           ].map(([l, v]) => (
                             <div key={l} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                               <span style={{ fontSize: 12, color: '#506080' }}>{l}</span>
@@ -983,8 +989,11 @@ export default function Auth() {
                             </div>
                           ))}
                         </div>
-                        <p style={{ fontSize: 12, color: '#384860', textAlign: 'center', marginBottom: 0 }}>
-                          By submitting, you agree to our Terms of Service and Privacy Policy.
+                        <p style={{ fontSize: 12, color: '#6070a0', textAlign: 'center', marginBottom: 0 }}>
+                          By submitting, you agree to our{' '}
+                          <Link to="/terms" style={{ color: '#ff7a45', textDecoration: 'underline' }}>Terms of Service</Link>
+                          {' '}and{' '}
+                          <Link to="/privacy" style={{ color: '#ff7a45', textDecoration: 'underline' }}>Privacy Policy</Link>.
                         </p>
                       </div>
                     )}
@@ -1072,7 +1081,7 @@ export default function Auth() {
                     {mode === 'signup' && (
                       <div style={{ fontSize: 12, color: '#384860' }}>
                         Already have an account?{' '}
-                        <button onClick={() => setMode('login')} style={{
+                        <button onClick={switchToLogin} style={{
                           background: 'none', border: 'none', color: '#ff6a2a',
                           cursor: 'pointer', fontSize: 12, fontWeight: 600
                         }}>Sign In</button>
@@ -1087,9 +1096,9 @@ export default function Auth() {
 
                     {/* Bottom links */}
                     <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 16, fontSize: 11, color: '#384860' }}>
-                      <a href="/privacy" style={{ color: '#384860', textDecoration: 'none' }}>Privacy</a>
+                      <Link to="/privacy" style={{ color: '#384860', textDecoration: 'none' }}>Privacy</Link>
                       <span>·</span>
-                      <a href="/terms" style={{ color: '#384860', textDecoration: 'none' }}>Terms</a>
+                      <Link to="/terms" style={{ color: '#384860', textDecoration: 'none' }}>Terms</Link>
                       <span>·</span>
                       <a href="#" style={{ color: '#384860', textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); const ctx = mode === 'reset' ? { page:'Forgot Password', issue:'Password Reset' } : mode === 'signup' ? { page:'Sign Up', issue:'Registration Help' } : { page:'Login', issue:'Unable to Login' }; openSupportWhatsApp({ ...ctx, user: currentUser }) }}>Support</a>
                     </div>

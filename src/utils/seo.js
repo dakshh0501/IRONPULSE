@@ -67,6 +67,20 @@ export const PAGE_META = {
     canonical: `${SITE_URL}/terms`,
     noindex: true,
   },
+  '/license': {
+    title: 'Software & Device License — IRONPULSE',
+    description: 'IRONPULSE per-gym software and device licensing terms.',
+    ogType: 'website',
+    canonical: `${SITE_URL}/license`,
+    noindex: true,
+  },
+  '/cookies': {
+    title: 'Cookie & Storage Policy — IRONPULSE',
+    description: 'How IRONPULSE uses essential local storage and service worker caching.',
+    ogType: 'website',
+    canonical: `${SITE_URL}/cookies`,
+    noindex: true,
+  },
   '/dashboard': {
     title: 'Dashboard — IRONPULSE',
     description: 'Your IRONPULSE dashboard — attendance, revenue, members, and key metrics at a glance.',

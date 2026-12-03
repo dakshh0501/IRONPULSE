@@ -125,7 +125,7 @@ export function buildWhatsAppLink(phone, message) {
   if (!phone) return '#'
   
   // Clean phone number: remove spaces, dashes, parentheses, plus sign
-  const cleanPhone = phone.replace(/[\s\-\(\)\+]/g, '')
+  const cleanPhone = phone.replace(/[\s\-()+]/g, '')
   
   // Ensure it starts with country code (default to 91 for India if not present)
   const formattedPhone = cleanPhone.startsWith('91') ? cleanPhone : `91${cleanPhone}`

@@ -66,15 +66,9 @@ export default function ConversationSidebar({
   const menuRef = useRef(null)
 
   const isSearching = Boolean(searching)
-
-  // Close dropdowns when the sidebar closes
-  useEffect(() => {
-    if (!open) {
-      setMenuId(null)
-      setRenameId(null)
-      setConfirmId(null)
-    }
-  }, [open])
+  const activeMenuId = open ? menuId : null
+  const activeRenameId = open ? renameId : null
+  const activeConfirmId = open ? confirmId : null
 
   // Click-outside — close overflow menu / rename
   useEffect(() => {
@@ -191,17 +185,17 @@ export default function ConversationSidebar({
             conv={conv}
             activeId={activeId}
             onSelect={() => onSelect(conv)}
-            menuOpen={menuId === conv.id}
+            menuOpen={activeMenuId === conv.id}
             menuRef={menuRef}
             toggleMenu={() => setMenuId(conv.id)}
             closeMenu={() => setMenuId(null)}
-            isRenaming={renameId === conv.id}
+            isRenaming={activeRenameId === conv.id}
             renameValue={renameValue}
             setRenameValue={setRenameValue}
             commitRename={commitRename}
             cancelRename={() => setRenameId(null)}
             startRename={() => startRename(conv)}
-            confirmOpen={confirmId === conv.id}
+            confirmOpen={activeConfirmId === conv.id}
             openConfirm={() => setConfirmId(conv.id)}
             closeConfirm={() => setConfirmId(null)}
             onExport={onExport}

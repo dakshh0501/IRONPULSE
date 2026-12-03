@@ -148,7 +148,7 @@ test.describe('3. PWA & Manifest', () => {
     await page.waitForTimeout(3000)
     const swUrls = await page.evaluate(() =>
       navigator.serviceWorker.getRegistrations().then(regs =>
-        regs.map(r => r.active?.url || r.installing?.url || r.waiting?.url)
+        regs.map(r => r.active?.scriptURL || r.installing?.scriptURL || r.waiting?.scriptURL)
       )
     )
     const hasSW = swUrls.some(u => u && u.includes('sw.js'))
@@ -386,5 +386,41 @@ test.describe('8. Firebase Configuration', () => {
     await page.goto('/sw.js')
     const content = await page.content()
     expect(content).toContain('fetch')
+  })
+})
+
+// ─────────────────────────────────────────────────────────────
+//  9. LANDING SHOWCASE, PRICING & LEGAL ROUTES
+// ─────────────────────────────────────────────────────────────
+
+test.describe('9. Landing Showcase, Pricing & Legal', () => {
+  test('9.1 Interactive tour tabs switch showcase content', async ({ page }) => {
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    await expect(page.locator('text=Owner Dashboard').first()).toBeVisible()
+    await page.locator('button:has-text("AI Assistant")').click()
+    await expect(page.locator('text=Groq AI Copilot').first()).toBeVisible()
+    await page.locator('button:has-text("Reception & QR")').click()
+    await expect(page.locator('text=Front Desk Kiosk')).toBeVisible()
+  })
+
+  test('9.2 Legal routes render without 404 or JS errors', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', err => errors.push(err.message))
+    for (const route of ['/privacy', '/terms', '/license', '/cookies']) {
+      await page.goto(route)
+      await page.waitForLoadState('networkidle')
+      await expect(page.locator('text=Back to Home')).toBeVisible()
+    }
+    expect(errors.length).toBe(0)
+  })
+
+  test('9.3 Pricing card routes to signup with selected plan', async ({ page }) => {
+    await page.goto('/pricing')
+    await page.waitForLoadState('networkidle')
+    await page.locator('button:has-text("Choose Premium")').click()
+    await page.waitForURL('**/auth?tab=signup&plan=Premium')
+    await expect(page.locator('text=Selected Plan:')).toBeVisible()
+    await expect(page.locator('text=Premium')).toBeVisible()
   })
 })

@@ -80,28 +80,30 @@ export default function ReferralManagement() {
   const [error, setError] = useState('')
   const [rejecting, setRejecting] = useState(null)
 
-  const [settingsForm, setSettingsForm] = useState({
-    rewardMode: 'Wallet Credit',
-    rewardAmount: 100,
-    minSubscriptionDays: 30,
-    maxRewardsPerUser: 10,
-    referralExpiryDays: 90,
-    campaignName: '',
-    enabled: true,
-  })
-
-  useEffect(() => {
-    if (referralSettings) {
-      setSettingsForm({
-        rewardMode: referralSettings.rewardMode || 'Wallet Credit',
-        rewardAmount: referralSettings.rewardAmount || 100,
-        minSubscriptionDays: referralSettings.minSubscriptionDays || 30,
-        maxRewardsPerUser: referralSettings.maxRewardsPerUser || 10,
-        referralExpiryDays: referralSettings.referralExpiryDays || 90,
-        campaignName: referralSettings.campaignName || '',
-        enabled: referralSettings.enabled !== false,
-      })
-    }
+  const [now] = useState(() => Date.now())
+  const [settingsDraft, setSettingsDraft] = useState(null)
+  const settingsForm = useMemo(() => settingsDraft ?? {
+    rewardMode: referralSettings?.rewardMode || 'Wallet Credit',
+    rewardAmount: referralSettings?.rewardAmount || 100,
+    minSubscriptionDays: referralSettings?.minSubscriptionDays || 30,
+    maxRewardsPerUser: referralSettings?.maxRewardsPerUser || 10,
+    referralExpiryDays: referralSettings?.referralExpiryDays || 90,
+    campaignName: referralSettings?.campaignName || '',
+    enabled: referralSettings?.enabled !== false,
+  }, [settingsDraft, referralSettings])
+  const setSettingsForm = useCallback((updater) => {
+    setSettingsDraft(prev => {
+      const base = prev ?? {
+        rewardMode: referralSettings?.rewardMode || 'Wallet Credit',
+        rewardAmount: referralSettings?.rewardAmount || 100,
+        minSubscriptionDays: referralSettings?.minSubscriptionDays || 30,
+        maxRewardsPerUser: referralSettings?.maxRewardsPerUser || 10,
+        referralExpiryDays: referralSettings?.referralExpiryDays || 90,
+        campaignName: referralSettings?.campaignName || '',
+        enabled: referralSettings?.enabled !== false,
+      }
+      return typeof updater === 'function' ? updater(base) : updater
+    })
   }, [referralSettings])
 
   const stats = useMemo(() => getReferralStats(referrals), [referrals])
@@ -117,7 +119,7 @@ export default function ReferralManagement() {
         const flags = checkReferralFraud(r)
         if (r.createdAt?.seconds) {
           const created = r.createdAt.seconds * 1000
-          if (Date.now() - created > (referralSettings?.referralExpiryDays || 90) * 86400000) {
+          if (now - created > (referralSettings?.referralExpiryDays || 90) * 86400000) {
             if (!flags.includes('CAMPAIGN_EXPIRED')) {
               flags.push('CAMPAIGN_EXPIRED')
             }
@@ -126,7 +128,7 @@ export default function ReferralManagement() {
         return { id: r.id, flags, referral: r, fraudScore: Math.round((flags.length / 5) * 100) }
       })
       .filter(r => r.flags.length > 0)
-  }, [referrals, referralSettings])
+  }, [referrals, referralSettings, now])
 
   const filteredReferrals = useMemo(() => {
     let filtered = [...referrals]

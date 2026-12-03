@@ -166,7 +166,7 @@ export default function Referral() {
     }
     if (navigator.share) {
       try { await navigator.share(shareData); showToast('Referral shared'); return }
-      catch {}
+      catch { /* share dismissed */ }
     }
     await handleCopyLink()
   }, [referralCode, shareMessage, handleCopyLink, showToast])

@@ -83,6 +83,21 @@ function ProgressRow({ label, value, max, color, unit }) {
 // ─────────────────────────────────────────────────────────────
 //  LOG ENTRY MODAL
 // ─────────────────────────────────────────────────────────────
+function ModalFormRow({ children }) {
+  return <div className="form-row" style={{ marginBottom: 14 }}>{children}</div>
+}
+
+function ProgressField({ label, k, type = 'number', placeholder, error, form, set }) {
+  return (
+    <div className="form-group" style={{ margin: 0 }}>
+      <label className="form-label">{label}</label>
+      <input className="form-input" type={type} placeholder={placeholder}
+        value={form[k]} onChange={e => set(k, e.target.value)} />
+      {error && <p style={{ fontSize: 11, color: 'var(--red)', marginTop: 4 }}>⚠ {error}</p>}
+    </div>
+  )
+}
+
 function LogModal({ onSave, onClose, members, currentUser, initialData }) {
   const { effectiveRole } = useAuth()
   const isAdmin = effectiveRole === 'super_admin' || effectiveRole === 'gym_admin'
@@ -132,17 +147,6 @@ function LogModal({ onSave, onClose, members, currentUser, initialData }) {
     }
   }
 
-  const Row = ({ children }) => (
-    <div className="form-row" style={{ marginBottom: 14 }}>{children}</div>
-  )
-  const F = ({ label, k, type = 'number', placeholder, error }) => (
-    <div className="form-group" style={{ margin: 0 }}>
-      <label className="form-label">{label}</label>
-      <input className="form-input" type={type} placeholder={placeholder}
-        value={form[k]} onChange={e => set(k, e.target.value)} />
-      {error && <p style={{ fontSize: 11, color: 'var(--red)', marginTop: 4 }}>⚠ {error}</p>}
-    </div>
-  )
 
   return (
     <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
@@ -181,26 +185,26 @@ function LogModal({ onSave, onClose, members, currentUser, initialData }) {
         <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--teal)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 12 }}>
           📏 Body Measurements
         </p>
-        <Row>
-          <F label="Date *"       k="date"    type="date" error={errors.date} />
-          <F label="Weight (kg) *" k="weight" placeholder="82.5" error={errors.weight} />
-        </Row>
-        <Row>
-          <F label="Body Fat (%)"  k="bodyFat"  placeholder="19.5" />
-          <F label="BMI"           k="bmi"      placeholder="26.8" />
-        </Row>
-        <Row>
-          <F label="Muscle Mass (kg)" k="muscle" placeholder="65.5" />
-          <F label="Cardio Time"      k="cardio" type="text" placeholder="18 min" />
-        </Row>
+        <ModalFormRow>
+          <ProgressField label="Date *"       k="date"    type="date" error={errors.date}  form={form} set={set} />
+          <ProgressField label="Weight (kg) *" k="weight" placeholder="82.5" error={errors.weight}  form={form} set={set} />
+        </ModalFormRow>
+        <ModalFormRow>
+          <ProgressField label="Body Fat (%)"  k="bodyFat"  placeholder="19.5"  form={form} set={set} />
+          <ProgressField label="BMI"           k="bmi"      placeholder="26.8"  form={form} set={set} />
+        </ModalFormRow>
+        <ModalFormRow>
+          <ProgressField label="Muscle Mass (kg)" k="muscle" placeholder="65.5"  form={form} set={set} />
+          <ProgressField label="Cardio Time"      k="cardio" type="text" placeholder="18 min"  form={form} set={set} />
+        </ModalFormRow>
 
         <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--teal)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 12, marginTop: 8 }}>
           🏋️ Strength (kg lifted)
         </p>
-        <Row>
-          <F label="Bench Press"  k="bench"    placeholder="82" />
-          <F label="Squat"        k="squat"    placeholder="102" />
-        </Row>
+        <ModalFormRow>
+          <ProgressField label="Bench Press"  k="bench"    placeholder="82"  form={form} set={set} />
+          <ProgressField label="Squat"        k="squat"    placeholder="102"  form={form} set={set} />
+        </ModalFormRow>
         <div className="form-group" style={{ marginBottom: 0 }}>
           <label className="form-label">Deadlift</label>
           <input className="form-input" type="number" placeholder="128"

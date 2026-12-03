@@ -9,6 +9,8 @@ Allow: /contact
 Allow: /about
 Allow: /privacy
 Allow: /terms
+Allow: /license
+Allow: /cookies
 
 Disallow: /auth
 Disallow: /dashboard
@@ -35,7 +37,6 @@ Disallow: /pending
 Disallow: /analytics
 Disallow: /revenue
 Disallow: /security
-Disallow: /license
 Disallow: /member/*
 Disallow: /trainer/*
 Disallow: /payment-status

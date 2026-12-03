@@ -287,7 +287,8 @@ export async function regenerateWorkoutDay(plan, dayIndex) {
 /** @param {Object} plan @param {number} dayIndex @param {number} exerciseIndex */
 export async function regenerateWorkoutExercise(plan, dayIndex, exerciseIndex) {
   const ex = Array.isArray(plan?.exercises) ? plan.exercises.map(e => ({ ...e })) : []
-  const i = Math.max(0, Math.min(Number(exerciseIndex) ?? 0, Math.max(0, ex.length - 1)))
+  const idxNum = Number(exerciseIndex)
+  const i = Math.max(0, Math.min(Number.isFinite(idxNum) ? idxNum : 0, Math.max(0, ex.length - 1)))
   ex[i] = regenerateExerciseList(plan)
   return { ...plan, exercises: ex }
 }

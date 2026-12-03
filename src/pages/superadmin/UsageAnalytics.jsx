@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useApp } from '../../context/AppContext'
 
 function Widget({ label, value, icon, color }) {
@@ -15,9 +15,9 @@ function Widget({ label, value, icon, color }) {
 
 export default function UsageAnalytics() {
   const { gyms, members, attendance, payments } = useApp()
+  const [now] = useState(() => Date.now())
 
   const stats = useMemo(() => {
-    const now = Date.now()
     const dayAgo = now - 86400000
     const monthAgo = now - 30 * 86400000
 
@@ -51,7 +51,7 @@ export default function UsageAnalytics() {
       totalAttendance: attendance.length,
       totalInvoices: payments.length,
     }
-  }, [gyms, members, attendance, payments])
+  }, [gyms, members, attendance, payments, now])
 
   const topGyms = useMemo(() => {
     const counts = {}
@@ -69,7 +69,6 @@ export default function UsageAnalytics() {
   }, [members, gyms])
 
   const growthData = useMemo(() => {
-    const now = Date.now()
     const months = []
     for (let i = 5; i >= 0; i--) {
       const start = now - (i + 1) * 30 * 86400000
@@ -86,7 +85,7 @@ export default function UsageAnalytics() {
       months.push({ label, gymCount, memberCount })
     }
     return months
-  }, [gyms, members])
+  }, [gyms, members, now])
 
   return (
     <div className="page-container">

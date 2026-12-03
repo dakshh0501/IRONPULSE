@@ -1,7 +1,7 @@
 {
   "name": "IRONPULSE",
   "short_name": "IRONPULSE",
-  "description": "Gym Management Platform — Admin controls, trainer tools, and member access",
+  "description": "Gym Management Platform — Admin controls, trainer tools, AI assistant, and member access",
   "start_url": "/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "browser"],
@@ -9,22 +9,6 @@
   "theme_color": "#e8420a",
   "orientation": "portrait-primary",
   "categories": ["fitness", "business", "productivity"],
-  "screenshots": [
-    {
-      "src": "/screenshots/dashboard.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Dashboard Overview"
-    },
-    {
-      "src": "/screenshots/mobile.png",
-      "sizes": "720x1280",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Mobile View"
-    }
-  ],
   "shortcuts": [
     {
       "name": "Dashboard",

@@ -107,8 +107,14 @@ export default function Header({ search, setSearch, setMobileOpen }) {
   const { userProfile, effectiveRole } = useAuth()
   const [notifOpen, setNotifOpen] = useState(false)
   const [searchFocused, setSearchFocused] = useState(false)
+  const [nowMs, setNowMs] = useState(() => Date.now())
   const notifRef = useRef(null)
   const notifBtnRef = useRef(null)
+
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 60000)
+    return () => clearInterval(id)
+  }, [])
 
   const role = effectiveRole || userProfile?.role
   const gymName = gymSettings?.name || 'IronForge Gym'
@@ -118,7 +124,7 @@ export default function Header({ search, setSearch, setMobileOpen }) {
   const getTimeAgo = (createdAt) => {
     if (!createdAt) return ''
     const ts = createdAt?.seconds ? new Date(createdAt.seconds * 1000) : new Date(createdAt)
-    const diff = Math.floor((Date.now() - ts.getTime()) / 1000)
+    const diff = Math.floor((nowMs - ts.getTime()) / 1000)
     if (diff < 60) return 'Just now'
     if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
     if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`

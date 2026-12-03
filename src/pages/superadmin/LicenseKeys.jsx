@@ -1,4 +1,4 @@
-﻿import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { useApp } from '../../context/AppContext'
 import { resetAllDevices, subscribeToDevices } from '../../services/deviceService'
 import { addLicenseHistory, subscribeToLicenseHistory } from '../../services/licenseHistoryService'
@@ -477,19 +477,13 @@ export default function LicenseKeys() {
   }, [gyms])
 
   useEffect(() => {
-    if (!drawerGym?.gymId) {
-      setLicenseHistory([])
-      return
-    }
+    if (!drawerGym?.gymId) return
     const unsub = subscribeToLicenseHistory(drawerGym.gymId, setLicenseHistory)
     return () => { unsub(); setLicenseHistory([]) }
   }, [drawerGym?.gymId])
 
   useEffect(() => {
-    if (!drawerGym?.gymId) {
-      setDrawerDevices([])
-      return
-    }
+    if (!drawerGym?.gymId) return
     const unsub = subscribeToDevices(drawerGym.gymId, setDrawerDevices)
     return () => { unsub(); setDrawerDevices([]) }
   }, [drawerGym?.gymId])

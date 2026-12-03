@@ -274,6 +274,16 @@ function TrainerProfileDrawer({ trainer, members, workoutPlans, dietPlans, atten
 }
 
 // ─── Add/Edit Trainer Modal ──────────────────────────────────
+function TrainerField({ label, error, children }) {
+  return (
+    <div className="form-group" style={{ margin:0 }}>
+      <label className="form-label">{label}</label>
+      {children}
+      {error && <p style={{ fontSize:11, color:'var(--red)', marginTop:3 }}>⚠ {error}</p>}
+    </div>
+  )
+}
+
 function TrainerFormModal({ trainer, onSave, onClose }) {
   const isEdit = Boolean(trainer)
   const [saving, setSaving] = useState(false)
@@ -315,14 +325,6 @@ function TrainerFormModal({ trainer, onSave, onClose }) {
     }
   }
 
-  const Field = ({ label, error, children }) => (
-    <div className="form-group" style={{ margin:0 }}>
-      <label className="form-label">{label}</label>
-      {children}
-      {error && <p style={{ fontSize:11, color:'var(--red)', marginTop:3 }}>⚠ {error}</p>}
-    </div>
-  )
-
   return (
     <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="modal modal-lg">
@@ -355,44 +357,44 @@ function TrainerFormModal({ trainer, onSave, onClose }) {
           <div>
             <p className="tr-form-section-title">Personal Information</p>
             <div className="form-row">
-              <Field label="Full Name *" error={errors.name}>
+              <TrainerField label="Full Name *" error={errors.name}>
                 <input className="form-input" placeholder="e.g. Amit Kumar" value={form.name} onChange={e => set('name', e.target.value)} />
-              </Field>
-              <Field label="Email Address *" error={isEdit ? null : errors.email}>
+              </TrainerField>
+              <TrainerField label="Email Address *" error={isEdit ? null : errors.email}>
                 <input className="form-input" type="email" placeholder="trainer@ironpulse.app" value={form.email} onChange={e => set('email', e.target.value)} disabled={isEdit} />
                 {isEdit && <p style={{fontSize:11,color:'var(--text-muted)',marginTop:3}}>Email cannot be changed after creation.</p>}
-              </Field>
+              </TrainerField>
             </div>
             <div className="form-row">
-              <Field label="Phone / Contact">
+              <TrainerField label="Phone / Contact">
                 <input className="form-input" placeholder="+91 99887 76655" value={form.contact} onChange={e => set('contact', e.target.value)} />
-              </Field>
-              <Field label="Emergency Contact">
+              </TrainerField>
+              <TrainerField label="Emergency Contact">
                 <input className="form-input" placeholder="Emergency phone" value={form.emergency} onChange={e => set('emergency', e.target.value)} />
-              </Field>
+              </TrainerField>
             </div>
           </div>
 
           <div>
             <p className="tr-form-section-title">Professional Details</p>
             <div className="form-row">
-              <Field label="Specialization *" error={errors.spec}>
+              <TrainerField label="Specialization *" error={errors.spec}>
                 <select className="form-select" value={form.spec} onChange={e => set('spec', e.target.value)}>
                   <option value="">Select specialization…</option>
                   {SPECIALIZATIONS.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
-              </Field>
-              <Field label="Years of Experience *" error={errors.exp}>
+              </TrainerField>
+              <TrainerField label="Years of Experience *" error={errors.exp}>
                 <input className="form-input" type="number" min="0" max="40" placeholder="e.g. 5" value={form.exp} onChange={e => set('exp', e.target.value)} />
-              </Field>
+              </TrainerField>
             </div>
             <div className="form-row">
-              <Field label="Qualification">
+              <TrainerField label="Qualification">
                 <input className="form-input" placeholder="e.g. BS in Exercise Science" value={form.qualification} onChange={e => set('qualification', e.target.value)} />
-              </Field>
-              <Field label="Monthly Salary (₹)">
+              </TrainerField>
+              <TrainerField label="Monthly Salary (₹)">
                 <input className="form-input" type="number" placeholder="45000" value={form.salary} onChange={e => set('salary', e.target.value)} />
-              </Field>
+              </TrainerField>
             </div>
             <div className="form-group">
               <label className="form-label">Bio / About</label>
@@ -495,7 +497,8 @@ export default function Trainers() {
   }), [])
 
   useEffect(() => {
-    if (trainers.length > 0) setLoading(false)
+    const t = setTimeout(() => setLoading(false), trainers.length > 0 ? 0 : 350)
+    return () => clearTimeout(t)
   }, [trainers.length])
   const pageSize = 10
   const searchTerm = (search || localSearch).toLowerCase()

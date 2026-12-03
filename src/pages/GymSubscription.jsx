@@ -6,8 +6,7 @@ import { openSupportWhatsApp } from '../utils/whatsappSupport'
 import { getSubscriptionByGymId } from '../services/firestoreService'
 import { PLAN_AMOUNTS, resolveCurrentPlan } from '../constants/plans'
 
-const subStyles = document.createElement('style')
-subStyles.textContent = `
+const SUB_CSS = `
 @keyframes sub-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes sub-pulse { 0%,100% { opacity: 0.3; } 50% { opacity: 0.8; } }
 @keyframes sub-fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
@@ -30,7 +29,6 @@ subStyles.textContent = `
 }
 .sub-btn-secondary:hover { background: var(--hover); }
 `
-document.head.appendChild(subStyles)
 
 const PLAN_OPTIONS = ['Standard', 'Premium', 'Quarterly', 'Annual', 'Lifetime']
 function getAmount(plan) { return PLAN_AMOUNTS[plan] || 0 }
@@ -58,7 +56,7 @@ function historyStatusStyle(status) {
 
 const benefits = [
   { icon: '👥', title: 'Member Management', desc: 'Full profiles, check-ins, plans & communication' },
-  { icon: '💰', title: 'Payments', desc: 'PhonePe integration, invoices & revenue analytics' },
+  { icon: '💰', title: 'Payments', desc: 'Cashfree UPI, Cards & NetBanking with instant invoices' },
   { icon: '📊', title: 'Reports', desc: 'Interactive charts with CSV/PDF export' },
   { icon: '📱', title: 'QR Check-in', desc: 'Fast member entry with QR scanning' },
   { icon: '🏋️', title: 'Workout & Diet Plans', desc: 'Custom routines and macro-tracked meals' },
@@ -126,6 +124,16 @@ export default function GymSubscription() {
 
   const [saving, setSaving] = useState('')
   const [actionError, setActionError] = useState('')
+
+  useEffect(() => {
+    const id = 'ironpulse-sub-styles'
+    if (!document.getElementById(id)) {
+      const el = document.createElement('style')
+      el.id = id
+      el.textContent = SUB_CSS
+      document.head.appendChild(el)
+    }
+  }, [])
 
   // Paid renewals/upgrades MUST NOT change the subscription directly — they
   // enter the payment flow (Checkout → provider → fulfill_payment RPC), which
