@@ -3,6 +3,17 @@ export default class ErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { hasError: false, error: null, errorInfo: null } }
   static getDerivedStateFromError(error) { return { hasError: true, error } }
   componentDidCatch(error, errorInfo) {
+    const msg = String(error?.message || '')
+    if (/Failed to fetch dynamically imported module|Loading chunk [\d]+ failed|Importing a module script failed/i.test(msg)) {
+      try {
+        const lastReload = Number(sessionStorage.getItem('ironpulse-chunk-reload') || 0)
+        if (Date.now() - lastReload > 10000) {
+          sessionStorage.setItem('ironpulse-chunk-reload', String(Date.now()))
+          window.location.reload()
+          return
+        }
+      } catch { /* storage blocked */ }
+    }
     this.setState({ errorInfo })
     if (typeof this.props.onError === 'function') {
       this.props.onError(error, errorInfo)

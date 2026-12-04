@@ -126,6 +126,34 @@ function Guarded({ children }) {
 }
 
 // ── APP SHELL — shared layout with sidebar + header ────────
+function safeSessionGet(key) {
+  try { return sessionStorage.getItem(key) } catch { return null }
+}
+
+function safeSessionSet(key, val) {
+  try { sessionStorage.setItem(key, val) } catch { /* restricted WebView */ }
+}
+
+function isStandalonePWA() {
+  try {
+    return window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator?.standalone === true
+  } catch {
+    return false
+  }
+}
+
+function hasStoredAuthSession() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) return true
+    }
+    return false
+  } catch {
+    return false
+  }
+}
+
 function AppShell() {
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.get('q') || ''
@@ -136,12 +164,12 @@ function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const skipRef = useRef(null)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
-    () => sessionStorage.getItem('ironpulse-sidebar') === 'collapsed'
+    () => safeSessionGet('ironpulse-sidebar') === 'collapsed'
   )
   const swipeState = useRef({ startX: 0, startY: 0, swiping: false })
 
   useEffect(() => {
-    sessionStorage.setItem('ironpulse-sidebar', sidebarCollapsed ? 'collapsed' : 'expanded')
+    safeSessionSet('ironpulse-sidebar', sidebarCollapsed ? 'collapsed' : 'expanded')
   }, [sidebarCollapsed])
 
   const mobileOpenRef = useRef(mobileOpen)
@@ -258,11 +286,8 @@ function ProtectedRoute({ children, allowedRoles }) {
 function PublicRoute({ children }) {
   const { isLoggedIn, authLoading, recoveryInProgress } = useAuth()
 
-  if (authLoading) return <LoadingScreen />
-  // During the password-recovery callback the GoTrue session exists but the
-  // new password is not set yet — keep the user on /auth until the flow
-  // completes (finishRecovery clears the flag).
   if (recoveryInProgress) return children
+  if (authLoading && hasStoredAuthSession()) return <LoadingScreen />
   return isLoggedIn ? <Navigate to="/dashboard" replace /> : children
 }
 
@@ -370,22 +395,22 @@ function RouterTree() {
 // ─────────────────────────────────────────────────────────────
 export default function App() {
   const [startupDone, setStartupDone] = useState(
-    () => sessionStorage.getItem('ironpulse-startup') === '1'
+    () => !isStandalonePWA() || safeSessionGet('ironpulse-startup') === '1'
   )
 
   const handleStartupEnd = useCallback(() => {
     setStartupDone(true)
-    sessionStorage.setItem('ironpulse-startup', '1')
+    safeSessionSet('ironpulse-startup', '1')
   }, [])
 
   return (
-    <>
+    <ErrorBoundary>
       {!startupDone && <StartupScreen onEnd={handleStartupEnd} />}
       <AuthProvider>
         <AppProvider>
-          <ErrorBoundary><RouterTree /></ErrorBoundary>
+          <RouterTree />
         </AppProvider>
       </AuthProvider>
-    </>
+    </ErrorBoundary>
   )
 }

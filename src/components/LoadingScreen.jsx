@@ -47,14 +47,12 @@ export default function LoadingScreen({ onReady, ready = true }) {
   }, [ready])
 
   useEffect(() => {
-    const minDuration = 1500
     let active = true
     const checkReady = () => {
       if (!active) return
-      const elapsed = Date.now() - startTime.current
-      if (elapsed >= minDuration && readyRef.current) {
+      if (readyRef.current) {
         setFadeOut(true)
-        setTimeout(() => { if (active && onReady) onReady() }, 300)
+        setTimeout(() => { if (active && onReady) onReady() }, 150)
       } else {
         requestAnimationFrame(checkReady)
       }

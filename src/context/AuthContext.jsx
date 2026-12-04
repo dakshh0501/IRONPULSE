@@ -368,7 +368,7 @@ export function AuthProvider({ children }) {
         // Load on login / load on refresh — gym-wide accent applies
         // to admin, trainer, and member alike.
         // Only attempt Firestore read when gymId is available (super_admin has none)
-        if (profile?.gymId) await loadAndApplyAccent(profile.gymId)
+        if (profile?.gymId) loadAndApplyAccent(profile.gymId).catch(() => {})
       } catch (err) {
         // Catch-all: unexpected error in the handler itself (not Firestore).
         // Do NOT sign out — keep state and log.
@@ -377,7 +377,11 @@ export function AuthProvider({ children }) {
       setAuthLoading(false)
     })
 
-    return unsubscribe
+    const safetyTimer = setTimeout(() => setAuthLoading(false), 6000)
+    return () => {
+      clearTimeout(safetyTimer)
+      unsubscribe()
+    }
   }, [])
 
   // ─────────────────────────────────────────────────────────────

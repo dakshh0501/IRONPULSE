@@ -1,5 +1,5 @@
-const CACHE = 'ironpulse-v4'
-const STATIC_CACHE = 'ironpulse-static-v4'
+const CACHE = 'ironpulse-v5'
+const STATIC_CACHE = 'ironpulse-static-v5'
 const SHELL_URLS = ['/']
 
 self.addEventListener('install', (e) => {
@@ -9,11 +9,6 @@ self.addEventListener('install', (e) => {
       await cache.addAll(SHELL_URLS).catch(() => {})
       const staticCache = await caches.open(STATIC_CACHE)
       await staticCache.add('/index.html').catch(() => {})
-      try {
-        const assetsCache = await caches.open(CACHE)
-        await assetsCache.add('/videos/Startup.mp4').catch(() => {})
-        await assetsCache.add('/videos/Loading.gif').catch(() => {})
-      } catch {}
     })()
   )
   self.skipWaiting()
@@ -47,7 +42,7 @@ self.addEventListener('fetch', (e) => {
     return
   }
   const isNavigation = e.request.mode === 'navigate'
-  const isStatic = /\.(js|jsx|ts|tsx|css|png|jpg|jpeg|gif|svg|ico|woff2?|ttf|eot|webp|avif|mp4|webm)$/i.test(url.pathname)
+  const isStatic = url.pathname !== '/sw.js' && /\.(js|jsx|ts|tsx|css|png|jpg|jpeg|gif|svg|ico|woff2?|ttf|eot|webp|avif|mp4|webm)$/i.test(url.pathname)
   const isApiBackend = /supabase\.co|supabase\.in|cashfree\.com|groq\.com|firestore|firebaseio|googleapis/.test(url.hostname)
 
   if (isStatic) {
@@ -94,7 +89,7 @@ async function navStrategy(e) {
   try {
     let preload
     try { preload = await e.preloadResponse } catch {}
-    if (preload) return preload
+    if (preload && preload.ok) return preload
     const res = await fetch(e.request)
     if (res.ok) {
       const cache = await caches.open(CACHE)
